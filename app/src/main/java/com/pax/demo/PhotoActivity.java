@@ -28,6 +28,7 @@ import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -64,7 +65,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     private SurfaceView surfaceView;
     private ImageView thermalOverlay, decorOverlay;
     private TextView tempView, countdownView;
-    private Button shootButton, flipButton, flashButton, thermalButton, timerButton;
+    private ImageButton shootButton, flipButton, flashButton, thermalButton, timerButton;
     private Button[] decorButtons;
     // Review
     private ImageView imgReal, imgPrint;
@@ -97,11 +98,11 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         decorOverlay = (ImageView) findViewById(R.id.photo_decor_overlay);
         tempView = (TextView) findViewById(R.id.photo_temp);
         countdownView = (TextView) findViewById(R.id.photo_countdown);
-        shootButton = (Button) findViewById(R.id.photo_shoot);
-        flipButton = (Button) findViewById(R.id.photo_flip);
-        flashButton = (Button) findViewById(R.id.photo_flash);
-        thermalButton = (Button) findViewById(R.id.photo_thermal);
-        timerButton = (Button) findViewById(R.id.photo_timer);
+        shootButton = (ImageButton) findViewById(R.id.photo_shoot);
+        flipButton = (ImageButton) findViewById(R.id.photo_flip);
+        flashButton = (ImageButton) findViewById(R.id.photo_flash);
+        thermalButton = (ImageButton) findViewById(R.id.photo_thermal);
+        timerButton = (ImageButton) findViewById(R.id.photo_timer);
         imgReal = (ImageView) findViewById(R.id.photo_img_real);
         imgPrint = (ImageView) findViewById(R.id.photo_img_print);
         printButton = (Button) findViewById(R.id.photo_print);
@@ -336,8 +337,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
     private void updateFlashButton() {
         flashButton.setEnabled(cameraHasFlash());
-        flashButton.setText(R.string.photo_flash_label);
-        flashButton.setBackgroundResource(flashOn ? R.drawable.btn_sun : R.drawable.btn_grape);
+        flashButton.setColorFilter(flashOn ? 0xFFFFCA28 : 0xFFFFFFFF);
     }
 
     private void toggleThermal() {
@@ -353,8 +353,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     }
 
     private void updateThermalButton() {
-        thermalButton.setText(R.string.photo_thermal_label);
-        thermalButton.setBackgroundResource(thermalOn ? R.drawable.btn_berry : R.drawable.btn_grape);
+        thermalButton.setColorFilter(thermalOn ? 0xFFEF5350 : 0xFFFFFFFF);
     }
 
     /* =========================== Timer 5s =========================== */
@@ -692,11 +691,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                             AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
                             buf.length * 2, AudioTrack.MODE_STATIC);
                     tr.write(buf, 0, buf.length);
-                    try {
-                        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                        if (am != null) am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0);
-                    } catch (Throwable ignored) {}
-                    try { tr.setStereoVolume(1.0f, 1.0f); } catch (Throwable ignored) {}
+                    try { tr.setStereoVolume(0.9f, 0.9f); } catch (Throwable ignored) {}
                     tr.play();
                     Thread.sleep((long) (total / (double) sr * 1000) + 200);
                     try { tr.stop(); } catch (Throwable ignore) {}

@@ -384,11 +384,7 @@ public class ReaderActivity extends AppCompatActivity {
                             AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
                             buf.length * 2, AudioTrack.MODE_STATIC);
                     track.write(buf, 0, buf.length);
-                    try {
-                        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                        if (am != null) am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0);
-                    } catch (Throwable ignored) {}
-                    try { track.setStereoVolume(1.0f, 1.0f); } catch (Throwable ignored) {}
+                    try { track.setStereoVolume(0.45f, 0.45f); } catch (Throwable ignored) {}
                     track.play();
                     Thread.sleep((long) (buf.length / (double) sr * 1000) + 150);
                     try { track.stop(); } catch (Throwable ignore) {}
