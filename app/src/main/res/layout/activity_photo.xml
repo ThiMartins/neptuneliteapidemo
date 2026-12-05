@@ -81,7 +81,7 @@
                 android:layout_width="74dp"
                 android:layout_height="74dp"
                 android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginBottom="10dp"
+                android:layout_marginBottom="30dp"
                 android:src="@drawable/ic_shutter"
                 android:scaleType="centerInside"
                 android:background="@android:color/transparent"
