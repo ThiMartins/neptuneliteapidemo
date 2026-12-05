@@ -177,10 +177,8 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         int w = baseBitmap.getWidth(), h = baseBitmap.getHeight();
         Bitmap real = baseBitmap.copy(Bitmap.Config.ARGB_8888, true);
         Bitmap print = toMonochrome(baseBitmap);
-        if (decor != DECOR_NONE) {
-            drawDecor(new Canvas(real), w, h, decor, false);
-            drawDecor(new Canvas(print), w, h, decor, true);
-        }
+        drawDecor(new Canvas(real), w, h, decor, false);
+        drawDecor(new Canvas(print), w, h, decor, true);
         realBitmap = real;
         printBitmap = print;
         imgReal.setImageBitmap(realBitmap);
@@ -664,13 +662,13 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         try {
             final MediaPlayer mp = MediaPlayer.create(this, R.raw.hohoho);
             if (mp == null) return;
-            mp.setVolume(0.2f, 0.2f);
+            mp.setVolume(0.1f, 0.1f);
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override public void onCompletion(MediaPlayer m) { try { m.release(); } catch (Throwable ignored) {} }
             });
             mp.start();
             // só o "ho ho ho": 1,3s com fade-out nos últimos ~400ms
-            final float baseVol = 0.2f;
+            final float baseVol = 0.1f;
             final int total = 1300, fadeStart = 900;
             for (int t = fadeStart; t <= total; t += 60) {
                 final float v = baseVol * Math.max(0f, 1f - (t - fadeStart) / (float) (total - fadeStart));
@@ -696,6 +694,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             case DECOR_HEART: main = print ? Color.BLACK : 0xFFD81B60; break;
             case DECOR_STAR:  main = print ? Color.BLACK : 0xFF1565C0; break;
             case DECOR_BIA:   main = print ? Color.BLACK : 0xFFF9A825; break;
+            case DECOR_NONE:  drawStamp(c, w, h, print ? Color.BLACK : 0xFFF9A825); return;  // só carimbo
             default: return;
         }
 
