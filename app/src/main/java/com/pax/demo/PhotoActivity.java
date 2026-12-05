@@ -762,7 +762,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     }
 
     private void drawStamp(Canvas c, int w, int h, int main) {
-        float r = w * 0.15f;
+        float r = w * 0.13f;
         float cx = w - r - w * 0.06f, cy = h - r - w * 0.06f;
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
         bg.setColor(Color.WHITE);
