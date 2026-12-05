@@ -173,12 +173,14 @@ public class FloatView implements OnLongClickListener, OnTouchListener {
     }
 
     public static void appendLog(String log) {
+        if (floatView == null) return; // botão flutuante não criado: ignora
         log = log.endsWith("\n") ? log : log + "\n";
         floatView.logStr += log;
         floatView.update();
     }
 
     public static void clearLog() {
+        if (floatView == null) return;
         floatView.closeAndClear();
     }
 

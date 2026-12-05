@@ -1,6 +1,7 @@
 package com.pax.demo;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -478,6 +479,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         if (busy || camera == null || !previewRunning) return;
         busy = true;
         shootButton.setEnabled(false);
+        if (decor == DECOR_XMAS) playHoHoHo();  // Natal: Papai Noel ao tirar a foto
         try {
             camera.takePicture(null, null, new Camera.PictureCallback() {
                 @Override public void onPictureTaken(byte[] data, Camera cam) { processPicture(data); }
@@ -602,7 +604,6 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         printButton.setEnabled(false);
         retakeButton.setEnabled(false);
         final Bitmap toPrint = printBitmap;
-        if (decor == DECOR_XMAS) playHoHoHo();
         new Thread(new Runnable() {
             @Override public void run() {
                 String error = null;
@@ -691,6 +692,10 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                             AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
                             buf.length * 2, AudioTrack.MODE_STATIC);
                     tr.write(buf, 0, buf.length);
+                    try {
+                        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                        if (am != null) am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0);
+                    } catch (Throwable ignored) {}
                     try { tr.setStereoVolume(1.0f, 1.0f); } catch (Throwable ignored) {}
                     tr.play();
                     Thread.sleep((long) (total / (double) sr * 1000) + 200);

@@ -1,5 +1,9 @@
 package com.pax.demo;
 
+import android.content.Context;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTrack;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.view.View;
@@ -97,6 +101,46 @@ public class CalcActivity extends AppCompatActivity {
         pendingOp = null;
         freshResult = true;
         render();
+        playCash();
+    }
+
+    /** Som de caixa registradora "ka-ching" ao calcular. */
+    private void playCash() {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    int sr = 22050;
+                    int n1 = (int) (0.12 * sr), gap = (int) (0.04 * sr), n2 = (int) (0.45 * sr);
+                    short[] buf = new short[n1 + gap + n2];
+                    int idx = bell(buf, 0, sr, 1318.5, n1, 10);
+                    for (int i = 0; i < gap && idx < buf.length; i++) buf[idx++] = 0;
+                    bell(buf, idx, sr, 1760.0, n2, 6);
+                    AudioTrack tr = new AudioTrack(AudioManager.STREAM_MUSIC, sr,
+                            AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
+                            buf.length * 2, AudioTrack.MODE_STATIC);
+                    tr.write(buf, 0, buf.length);
+                    try {
+                        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                        if (am != null) am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0);
+                    } catch (Throwable ignored) {}
+                    try { tr.setStereoVolume(1.0f, 1.0f); } catch (Throwable ignored) {}
+                    tr.play();
+                    Thread.sleep((long) (buf.length / (double) sr * 1000) + 150);
+                    try { tr.stop(); } catch (Throwable ignore) {}
+                    try { tr.release(); } catch (Throwable ignore) {}
+                } catch (Throwable ignored) {}
+            }
+        }, "CalcCash").start();
+    }
+
+    private int bell(short[] buf, int idx, int sr, double freq, int len, double decay) {
+        for (int i = 0; i < len && idx < buf.length; i++) {
+            double t = i / (double) sr;
+            double env = Math.exp(-decay * t);
+            double s = 0.7 * Math.sin(2 * Math.PI * freq * t) + 0.3 * Math.sin(2 * Math.PI * 2 * freq * t);
+            buf[idx++] = (short) (s * env * Short.MAX_VALUE * 0.95);
+        }
+        return idx;
     }
 
     private void compute() {
