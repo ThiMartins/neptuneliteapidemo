@@ -722,7 +722,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                 case DECOR_XMAS:  if (i == 0) drawTree(c, cx, cy, cs, p); else drawStar(c, cx, cy, cs, p); break;
                 case DECOR_HEART: drawHeart(c, cx, cy, cs, p); break;
                 case DECOR_STAR:  drawStar(c, cx, cy, cs, p); break;
-                case DECOR_BIA:   drawStar(c, cx, cy, cs * 0.8f, p); break;
+                case DECOR_BIA:   drawStar(c, cx, cy, cs, p); break;
             }
         }
 
