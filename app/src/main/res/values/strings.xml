@@ -13,6 +13,12 @@
     <string name="text_pad_title">Texto em letras grandes</string>
     <string name="text_pad_preview_placeholder">Bia</string>
     <string name="text_pad_input_hint">Digite o texto desejado…</string>
+    <string name="text_pad_print_label">Imprimir (segure 3s)</string>
+    <string name="text_pad_print_hold_hint">Mantenha pressionado 3 segundos para imprimir.</string>
+    <string name="text_pad_print_empty">Digite um texto antes de imprimir.</string>
+    <string name="text_pad_print_success">Texto enviado para impressão.</string>
+    <string name="text_pad_print_failed_generic">Não foi possível imprimir o texto digitado.</string>
+    <string name="text_pad_print_status_error">Erro na impressão. Código: %1$d</string>
     <string name="hello_world">Hello world!</string>
     <string name="action_settings">Settings</string>
 
