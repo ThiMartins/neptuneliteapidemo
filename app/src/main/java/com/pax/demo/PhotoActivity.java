@@ -662,7 +662,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         try {
             final MediaPlayer mp = MediaPlayer.create(this, R.raw.hohoho);
             if (mp == null) return;
-            mp.setVolume(0.95f, 0.95f);
+            mp.setVolume(0.55f, 0.55f);
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override public void onCompletion(MediaPlayer m) { m.release(); }
             });

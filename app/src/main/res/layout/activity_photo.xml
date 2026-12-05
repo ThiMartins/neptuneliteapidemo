@@ -57,47 +57,30 @@
                 android:visibility="gone" />
         </FrameLayout>
 
-        <!-- TODOS os botões numa barra embaixo -->
+        <!-- TODOS os botões numa única linha embaixo -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:orientation="horizontal"
+            android:gravity="center"
             android:background="#CC000000"
-            android:paddingTop="4dp"
-            android:paddingBottom="8dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
-            <!-- controles -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center">
-                <ImageButton android:id="@+id/photo_flip" style="@style/IconCtrl" android:src="@drawable/ic_flip" android:contentDescription="@string/photo_flip" />
-                <ImageButton android:id="@+id/photo_flash" style="@style/IconCtrl" android:src="@drawable/ic_flash" android:contentDescription="@string/photo_flash_label" />
-                <ImageButton android:id="@+id/photo_thermal" style="@style/IconCtrl" android:src="@drawable/ic_thermal" android:contentDescription="@string/photo_thermal_label" />
-            </LinearLayout>
+            <ImageButton android:id="@+id/photo_flip" style="@style/IconCtrl" android:src="@drawable/ic_flip" android:contentDescription="@string/photo_flip" />
+            <ImageButton android:id="@+id/photo_flash" style="@style/IconCtrl" android:src="@drawable/ic_flash" android:contentDescription="@string/photo_flash_label" />
+            <ImageButton android:id="@+id/photo_thermal" style="@style/IconCtrl" android:src="@drawable/ic_thermal" android:contentDescription="@string/photo_thermal_label" />
+            <ImageButton android:id="@+id/photo_timer" style="@style/IconCtrl" android:src="@drawable/ic_timer" android:contentDescription="@string/photo_timer" />
 
-            <!-- timer + disparo (lado a lado) -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="4dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageButton android:id="@+id/photo_timer" style="@style/IconCtrl" android:src="@drawable/ic_timer" android:contentDescription="@string/photo_timer" />
-
-                <ImageButton
-                    android:id="@+id/photo_shoot"
-                    android:layout_width="68dp"
-                    android:layout_height="68dp"
-                    android:layout_marginStart="18dp"
-                    android:src="@drawable/ic_shutter"
-                    android:scaleType="centerInside"
-                    android:background="@android:color/transparent"
-                    android:contentDescription="@string/photo_shoot" />
-            </LinearLayout>
+            <ImageButton
+                android:id="@+id/photo_shoot"
+                android:layout_width="66dp"
+                android:layout_height="66dp"
+                android:layout_marginStart="10dp"
+                android:src="@drawable/ic_shutter"
+                android:scaleType="centerInside"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/photo_shoot" />
         </LinearLayout>
     </LinearLayout>
 
