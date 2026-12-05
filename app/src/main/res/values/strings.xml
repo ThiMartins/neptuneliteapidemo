@@ -16,6 +16,10 @@
     <string name="reader_photo_label">Foto</string>
     <string name="camera_title">Câmera</string>
     <string name="calc_title">Calculadora</string>
+    <string name="reader_price_label">Preço</string>
+    <string name="reader_draw_label">Desenhar</string>
+    <string name="price_title">Consultar preço</string>
+    <string name="price_hint">Aponte para o código de barras ou QR</string>
     <string name="photo_back">Voltar</string>
     <string name="photo_title">Tirar foto</string>
     <string name="photo_shoot">Tirar foto</string>

@@ -12,13 +12,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/reader_title"
-        android:textSize="30sp"
+        android:textSize="24sp"
         android:textStyle="bold"
         android:textColor="@color/kid_grape_dark"
         android:gravity="center"
-        android:paddingBottom="8dp" />
+        android:paddingBottom="4dp" />
 
-    <!-- Card de status (mascote + mensagem) -->
+    <!-- Card de status (mascote menor) -->
     <LinearLayout
         android:id="@+id/status_card"
         android:layout_width="match_parent"
@@ -27,13 +27,13 @@
         android:orientation="vertical"
         android:gravity="center"
         android:background="@drawable/card_cream"
-        android:padding="12dp"
-        android:layout_marginBottom="12dp">
+        android:padding="8dp"
+        android:layout_marginBottom="10dp">
 
         <ImageView
             android:id="@+id/img_mascot"
-            android:layout_width="96dp"
-            android:layout_height="96dp"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
             android:src="@drawable/ic_store"
             android:tint="@color/kid_grey" />
 
@@ -42,78 +42,63 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/status_closed"
-            android:textSize="24sp"
+            android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="@color/kid_ink"
             android:gravity="center"
-            android:paddingTop="10dp" />
+            android:paddingTop="6dp" />
     </LinearLayout>
 
-    <!-- Botão principal: Abrir/Fechar Loja (com ícone de caixa) -->
-    <Button
-        android:id="@+id/btn_start"
+    <!-- 6 botões (2 linhas x 3) -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="76dp"
-        android:text="@string/reader_start_open"
-        android:textStyle="bold"
-        android:textSize="22sp"
-        android:textColor="@color/kid_white"
-        android:textAllCaps="false"
-        android:drawableStart="@drawable/ic_cash_register"
-        android:drawablePadding="10dp"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:background="@drawable/btn_grass"
-        android:layout_marginBottom="12dp" />
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
 
-    <!-- Linha de ações didáticas -->
+        <Button android:id="@+id/btn_start" android:layout_width="0dp" android:layout_height="92dp"
+            android:layout_weight="1" android:layout_marginEnd="6dp"
+            android:text="@string/reader_start_open" android:textColor="@color/kid_white" android:textAllCaps="false"
+            android:textStyle="bold" android:textSize="13sp"
+            android:drawableTop="@drawable/ic_cash_register" android:drawablePadding="2dp"
+            android:background="@drawable/btn_grass" />
+
+        <Button android:id="@+id/btn_calc" android:layout_width="0dp" android:layout_height="92dp"
+            android:layout_weight="1" android:layout_marginEnd="6dp"
+            android:text="@string/reader_calc_label" android:textColor="@color/kid_white" android:textAllCaps="false"
+            android:textSize="13sp" android:drawableTop="@drawable/ic_calc" android:drawablePadding="2dp"
+            android:background="@drawable/btn_grape" />
+
+        <Button android:id="@+id/btn_photo" android:layout_width="0dp" android:layout_height="92dp"
+            android:layout_weight="1"
+            android:text="@string/reader_photo_label" android:textColor="@color/kid_white" android:textAllCaps="false"
+            android:textSize="13sp" android:drawableTop="@drawable/ic_camera" android:drawablePadding="2dp"
+            android:background="@drawable/btn_orange" />
+    </LinearLayout>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:layout_marginBottom="10dp">
 
-        <Button
-            android:id="@+id/btn_calc"
-            android:layout_width="0dp"
-            android:layout_height="110dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:text="@string/reader_calc_label"
-            android:textColor="@color/kid_white"
-            android:textAllCaps="false"
-            android:textSize="15sp"
-            android:drawableTop="@drawable/ic_calc"
-            android:drawablePadding="4dp"
-            android:background="@drawable/btn_grape" />
-
-        <Button
-            android:id="@+id/btn_photo"
-            android:layout_width="0dp"
-            android:layout_height="110dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:text="@string/reader_photo_label"
-            android:textColor="@color/kid_white"
-            android:textAllCaps="false"
-            android:textSize="15sp"
-            android:drawableTop="@drawable/ic_camera"
-            android:drawablePadding="4dp"
-            android:background="@drawable/btn_orange" />
-
-        <Button
-            android:id="@+id/btn_text"
-            android:layout_width="0dp"
-            android:layout_height="110dp"
-            android:layout_weight="1"
-            android:text="@string/reader_text_pad_label"
-            android:textColor="@color/kid_white"
-            android:textAllCaps="false"
-            android:textSize="15sp"
-            android:drawableTop="@drawable/ic_text"
-            android:drawablePadding="4dp"
+        <Button android:id="@+id/btn_text" android:layout_width="0dp" android:layout_height="92dp"
+            android:layout_weight="1" android:layout_marginEnd="6dp"
+            android:text="@string/reader_text_pad_label" android:textColor="@color/kid_white" android:textAllCaps="false"
+            android:textSize="13sp" android:drawableTop="@drawable/ic_text" android:drawablePadding="2dp"
             android:background="@drawable/btn_sky" />
+
+        <Button android:id="@+id/btn_price" android:layout_width="0dp" android:layout_height="92dp"
+            android:layout_weight="1" android:layout_marginEnd="6dp"
+            android:text="@string/reader_price_label" android:textColor="@color/kid_white" android:textAllCaps="false"
+            android:textSize="13sp" android:drawableTop="@drawable/ic_barcode" android:drawablePadding="2dp"
+            android:background="@drawable/btn_berry" />
+
+        <Button android:id="@+id/btn_draw" android:layout_width="0dp" android:layout_height="92dp"
+            android:layout_weight="1"
+            android:text="@string/reader_draw_label" android:textColor="@color/kid_white" android:textAllCaps="false"
+            android:textSize="13sp" android:drawableTop="@drawable/ic_brush" android:drawablePadding="2dp"
+            android:background="@drawable/btn_sun" />
     </LinearLayout>
 
     <!-- Rodapé: som / imprimir -->

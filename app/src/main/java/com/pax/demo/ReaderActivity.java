@@ -139,6 +139,18 @@ public class ReaderActivity extends AppCompatActivity {
         if (btnCalc != null) btnCalc.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openCalculator(); }
         });
+        View btnPrice = findViewById(R.id.btn_price);
+        if (btnPrice != null) btnPrice.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try { startActivity(new Intent(ReaderActivity.this, PriceActivity.class)); } catch (Throwable ignored) {}
+            }
+        });
+        View btnDraw = findViewById(R.id.btn_draw);
+        if (btnDraw != null) btnDraw.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try { startActivity(new Intent(ReaderActivity.this, DrawActivity.class)); } catch (Throwable ignored) {}
+            }
+        });
         // DAL escondido: toque longo no título
         if (tvTitle != null) tvTitle.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) { safeOpenDal(); return true; }

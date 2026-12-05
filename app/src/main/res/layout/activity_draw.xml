@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/kid_bg">
+
+    <!-- DESENHO -->
+    <LinearLayout
+        android:id="@+id/group_draw"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- ferramentas em cima -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="#11000000"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <ImageButton android:id="@+id/draw_back" android:layout_width="44dp" android:layout_height="44dp"
+                android:src="@drawable/ic_back" android:tint="@color/kid_ink"
+                android:background="@android:color/transparent" android:contentDescription="@string/photo_back" />
+
+            <View android:id="@+id/color0" android:layout_width="34dp" android:layout_height="34dp"
+                android:layout_margin="3dp" android:background="@drawable/swatch" android:backgroundTint="#000000" />
+            <View android:id="@+id/color1" android:layout_width="34dp" android:layout_height="34dp"
+                android:layout_margin="3dp" android:background="@drawable/swatch" android:backgroundTint="#1565C0" />
+            <View android:id="@+id/color2" android:layout_width="34dp" android:layout_height="34dp"
+                android:layout_margin="3dp" android:background="@drawable/swatch" android:backgroundTint="#E53935" />
+            <View android:id="@+id/color3" android:layout_width="34dp" android:layout_height="34dp"
+                android:layout_margin="3dp" android:background="@drawable/swatch" android:backgroundTint="#43A047" />
+            <View android:id="@+id/color4" android:layout_width="34dp" android:layout_height="34dp"
+                android:layout_margin="3dp" android:background="@drawable/swatch" android:backgroundTint="#FB8C00" />
+            <View android:id="@+id/color5" android:layout_width="34dp" android:layout_height="34dp"
+                android:layout_margin="3dp" android:background="@drawable/swatch" android:backgroundTint="#FDD835" />
+
+            <ImageButton android:id="@+id/draw_eraser" android:layout_width="40dp" android:layout_height="40dp"
+                android:src="@drawable/ic_eraser" android:tint="@color/kid_ink" android:padding="6dp"
+                android:background="@android:color/transparent" android:contentDescription="Borracha" />
+            <ImageButton android:id="@+id/draw_clear" android:layout_width="40dp" android:layout_height="40dp"
+                android:src="@drawable/ic_trash" android:tint="@color/kid_berry_dark" android:padding="6dp"
+                android:background="@android:color/transparent" android:contentDescription="Apagar tudo" />
+
+            <ImageButton android:id="@+id/draw_thin" android:layout_width="34dp" android:layout_height="40dp"
+                android:src="@drawable/ic_dot" android:tint="@color/kid_ink" android:padding="12dp"
+                android:background="@android:color/transparent" android:contentDescription="Fino" />
+            <ImageButton android:id="@+id/draw_med" android:layout_width="40dp" android:layout_height="40dp"
+                android:src="@drawable/ic_dot" android:tint="@color/kid_ink" android:padding="8dp"
+                android:background="@android:color/transparent" android:contentDescription="Médio" />
+            <ImageButton android:id="@+id/draw_thick" android:layout_width="46dp" android:layout_height="40dp"
+                android:src="@drawable/ic_dot" android:tint="@color/kid_ink" android:padding="4dp"
+                android:background="@android:color/transparent" android:contentDescription="Grosso" />
+        </LinearLayout>
+
+        <!-- área de pintura -->
+        <com.pax.demo.DrawView
+            android:id="@+id/draw_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- barra de imprimir (segurar) -->
+        <ImageButton
+            android:id="@+id/draw_print"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:src="@drawable/ic_print"
+            android:tint="@color/kid_white"
+            android:scaleType="centerInside"
+            android:background="@drawable/btn_grass"
+            android:contentDescription="Segure para imprimir" />
+    </LinearLayout>
+
+    <!-- PRÉVIA -->
+    <LinearLayout
+        android:id="@+id/group_draw_preview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:background="@color/kid_bg">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/photo_label_print"
+            android:textColor="@color/kid_ink"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:gravity="center"
+            android:padding="8dp" />
+
+        <ImageView
+            android:id="@+id/draw_preview_img"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/kid_white"
+            android:scaleType="fitCenter" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="10dp">
+            <ImageButton android:id="@+id/draw_cancel" android:layout_width="0dp" android:layout_height="72dp"
+                android:layout_weight="1" android:layout_marginEnd="8dp"
+                android:src="@drawable/ic_x" android:tint="@color/kid_white" android:scaleType="centerInside"
+                android:background="@drawable/btn_orange" android:contentDescription="Cancelar" />
+            <ImageButton android:id="@+id/draw_confirm" android:layout_width="0dp" android:layout_height="72dp"
+                android:layout_weight="1"
+                android:src="@drawable/ic_check" android:tint="@color/kid_white" android:scaleType="centerInside"
+                android:background="@drawable/btn_grass" android:contentDescription="Confirmar" />
+        </LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

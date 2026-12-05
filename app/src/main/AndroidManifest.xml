@@ -88,6 +88,26 @@
                 android:value="com.pax.demo.ReaderActivity" />
         </activity>
 
+        <activity
+            android:name=".PriceActivity"
+            android:screenOrientation="portrait"
+            android:label="@string/price_title"
+            android:parentActivityName=".ReaderActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.pax.demo.ReaderActivity" />
+        </activity>
+
+        <activity
+            android:name=".DrawActivity"
+            android:screenOrientation="portrait"
+            android:label="@string/reader_draw_label"
+            android:parentActivityName=".ReaderActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.pax.demo.ReaderActivity" />
+        </activity>
+
         <!-- Extras do demo original -->
         <activity
             android:name=".modules.ped.JsonActivity"
