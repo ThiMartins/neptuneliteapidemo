@@ -39,7 +39,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="24dp"
                 android:orientation="horizontal">
                 <ImageButton android:id="@+id/photo_flip" style="@style/IconCtrl" android:src="@drawable/ic_flip" android:contentDescription="@string/photo_flip" />
                 <ImageButton android:id="@+id/photo_flash" style="@style/IconCtrl" android:src="@drawable/ic_flash" android:contentDescription="@string/photo_flash_label" />
@@ -52,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="64dp"
+                android:layout_marginTop="84dp"
                 android:background="#99000000"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
