@@ -699,12 +699,6 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             default: return;
         }
 
-        // tema Carimbo: só o carimbo (sem moldura nem figurinhas)
-        if (type == DECOR_BIA) {
-            drawStamp(c, w, h, main);
-            return;
-        }
-
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float sw = Math.max(4f, w * 0.028f);
 
@@ -729,7 +723,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                 case DECOR_XMAS:  if (i == 0) drawTree(c, cx, cy, cs, p); else drawStar(c, cx, cy, cs, p); break;
                 case DECOR_HEART: drawHeart(c, cx, cy, cs, p); break;
                 case DECOR_STAR:  drawStar(c, cx, cy, cs, p); break;
-                case DECOR_BIA:   drawStar(c, cx, cy, cs, p); break;
+                // DECOR_BIA: moldura + carimbo, sem figurinhas
             }
         }
 
