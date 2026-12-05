@@ -28,6 +28,14 @@
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
 
+            <!-- contorno guia de enquadramento (onde entra a moldura) -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="12dp"
+                android:layerType="software"
+                android:background="@drawable/frame_guide" />
+
             <TextView
                 android:id="@+id/photo_temp"
                 android:layout_width="wrap_content"
