@@ -38,7 +38,7 @@ public class ReaderActivity extends AppCompatActivity {
 
     // UI
     private TextView tvResult;
-    private Button btnStart, btnDal, btnClear, btnCalc, btnText, btnCamera;
+    private Button btnStart, btnDal, btnClear, btnCalc, btnText, btnPhoto;
     private CheckBox cbBeep, cbPrint;
     private ScrollView scrollView;
 
@@ -118,7 +118,7 @@ public class ReaderActivity extends AppCompatActivity {
         btnClear   = (Button) findViewById(R.id.btn_clear);
         btnCalc    = (Button) findViewById(R.id.btn_calc);
         btnText    = (Button) findViewById(R.id.btn_text);
-        btnCamera  = (Button) findViewById(R.id.btn_camera);
+        btnPhoto   = (Button) findViewById(R.id.btn_photo);
         cbBeep     = (CheckBox) findViewById(R.id.cb_beep);
         cbPrint    = (CheckBox) findViewById(R.id.cb_print);
         scrollView = (ScrollView) findViewById(R.id.scroll_container);
@@ -169,10 +169,10 @@ public class ReaderActivity extends AppCompatActivity {
             });
         }
 
-        if (btnCamera != null) {
-            btnCamera.setOnClickListener(new View.OnClickListener() {
+        if (btnPhoto != null) {
+            btnPhoto.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    openCamera();
+                    openPhoto();
                 }
             });
         }
@@ -545,10 +545,9 @@ public class ReaderActivity extends AppCompatActivity {
         }
     }
 
-    private void openCamera() {
+    private void openPhoto() {
         try {
-            Intent intent = new Intent(ReaderActivity.this, CameraActivity.class);
-            intent.putExtra(CameraActivity.EXTRA_DIRECT_FRONT_SCAN, true);
+            Intent intent = new Intent(ReaderActivity.this, PhotoActivity.class);
             startActivity(intent);
         } catch (Throwable t) {
             appendLine("Não foi possível abrir a câmera.");

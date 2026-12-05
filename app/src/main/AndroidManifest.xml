@@ -72,6 +72,16 @@
                 android:value="com.pax.demo.ReaderActivity" />
         </activity>
 
+        <activity
+            android:name=".PhotoActivity"
+            android:screenOrientation="portrait"
+            android:label="@string/photo_title"
+            android:parentActivityName=".ReaderActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.pax.demo.ReaderActivity" />
+        </activity>
+
         <!-- Extras do demo original -->
         <activity
             android:name=".modules.ped.JsonActivity"
