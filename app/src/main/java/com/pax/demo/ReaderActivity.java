@@ -38,7 +38,7 @@ public class ReaderActivity extends AppCompatActivity {
 
     // UI
     private TextView tvResult;
-    private Button btnStart, btnDal, btnClear, btnCalc, btnText;
+    private Button btnStart, btnDal, btnClear, btnCalc, btnText, btnCamera;
     private CheckBox cbBeep, cbPrint;
     private ScrollView scrollView;
 
@@ -118,6 +118,7 @@ public class ReaderActivity extends AppCompatActivity {
         btnClear   = (Button) findViewById(R.id.btn_clear);
         btnCalc    = (Button) findViewById(R.id.btn_calc);
         btnText    = (Button) findViewById(R.id.btn_text);
+        btnCamera  = (Button) findViewById(R.id.btn_camera);
         cbBeep     = (CheckBox) findViewById(R.id.cb_beep);
         cbPrint    = (CheckBox) findViewById(R.id.cb_print);
         scrollView = (ScrollView) findViewById(R.id.scroll_container);
@@ -164,6 +165,14 @@ public class ReaderActivity extends AppCompatActivity {
             btnText.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     openTextPad();
+                }
+            });
+        }
+
+        if (btnCamera != null) {
+            btnCamera.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    openCamera();
                 }
             });
         }
@@ -533,6 +542,16 @@ public class ReaderActivity extends AppCompatActivity {
             startActivity(intent);
         } catch (Throwable t) {
             appendLine("Não foi possível abrir o bloco de texto.");
+        }
+    }
+
+    private void openCamera() {
+        try {
+            Intent intent = new Intent(ReaderActivity.this, CameraActivity.class);
+            intent.putExtra(CameraActivity.EXTRA_DIRECT_FRONT_SCAN, true);
+            startActivity(intent);
+        } catch (Throwable t) {
+            appendLine("Não foi possível abrir a câmera.");
         }
     }
 }
