@@ -34,25 +34,12 @@
                 android:layout_height="match_parent"
                 android:scaleType="fitXY" />
 
-            <!-- controles flutuando no topo -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="24dp"
-                android:orientation="horizontal">
-                <ImageButton android:id="@+id/photo_flip" style="@style/IconCtrl" android:src="@drawable/ic_flip" android:contentDescription="@string/photo_flip" />
-                <ImageButton android:id="@+id/photo_flash" style="@style/IconCtrl" android:src="@drawable/ic_flash" android:contentDescription="@string/photo_flash_label" />
-                <ImageButton android:id="@+id/photo_thermal" style="@style/IconCtrl" android:src="@drawable/ic_thermal" android:contentDescription="@string/photo_thermal_label" />
-                <ImageButton android:id="@+id/photo_timer" style="@style/IconCtrl" android:src="@drawable/ic_timer" android:contentDescription="@string/photo_timer" />
-            </LinearLayout>
-
             <TextView
                 android:id="@+id/photo_temp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="84dp"
+                android:layout_marginTop="12dp"
                 android:background="#99000000"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
@@ -74,34 +61,53 @@
                 android:shadowColor="#000000"
                 android:shadowDx="0" android:shadowDy="0" android:shadowRadius="18"
                 android:visibility="gone" />
+        </FrameLayout>
 
-            <!-- disparo flutuando embaixo -->
+        <!-- TODOS os botões numa barra embaixo -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#CC000000"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp">
+
+            <!-- controles -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center">
+                <ImageButton android:id="@+id/photo_flip" style="@style/IconCtrl" android:src="@drawable/ic_flip" android:contentDescription="@string/photo_flip" />
+                <ImageButton android:id="@+id/photo_flash" style="@style/IconCtrl" android:src="@drawable/ic_flash" android:contentDescription="@string/photo_flash_label" />
+                <ImageButton android:id="@+id/photo_thermal" style="@style/IconCtrl" android:src="@drawable/ic_thermal" android:contentDescription="@string/photo_thermal_label" />
+                <ImageButton android:id="@+id/photo_timer" style="@style/IconCtrl" android:src="@drawable/ic_timer" android:contentDescription="@string/photo_timer" />
+            </LinearLayout>
+
+            <!-- decoração -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center">
+                <ImageButton android:id="@+id/decor_none" style="@style/IconCtrl" android:src="@drawable/ic_none" android:contentDescription="@string/decor_none" />
+                <ImageButton android:id="@+id/decor_xmas" style="@style/IconCtrl" android:src="@drawable/ic_tree" android:contentDescription="@string/decor_xmas" />
+                <ImageButton android:id="@+id/decor_heart" style="@style/IconCtrl" android:src="@drawable/ic_heart_d" android:contentDescription="@string/decor_heart" />
+                <ImageButton android:id="@+id/decor_star" style="@style/IconCtrl" android:src="@drawable/ic_star_d" android:contentDescription="@string/decor_star" />
+                <ImageButton android:id="@+id/decor_bia" style="@style/IconCtrl" android:src="@drawable/ic_stamp" android:contentDescription="@string/decor_bia" />
+            </LinearLayout>
+
+            <!-- disparo -->
             <ImageButton
                 android:id="@+id/photo_shoot"
-                android:layout_width="74dp"
-                android:layout_height="74dp"
-                android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginBottom="30dp"
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="4dp"
                 android:src="@drawable/ic_shutter"
                 android:scaleType="centerInside"
                 android:background="@android:color/transparent"
                 android:contentDescription="@string/photo_shoot" />
-        </FrameLayout>
-
-        <!-- faixa fina de decoração -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:background="#22000000"
-            android:padding="2dp">
-
-            <ImageButton android:id="@+id/decor_none" style="@style/IconCtrl" android:src="@drawable/ic_none" android:contentDescription="@string/decor_none" />
-            <ImageButton android:id="@+id/decor_xmas" style="@style/IconCtrl" android:src="@drawable/ic_tree" android:contentDescription="@string/decor_xmas" />
-            <ImageButton android:id="@+id/decor_heart" style="@style/IconCtrl" android:src="@drawable/ic_heart_d" android:contentDescription="@string/decor_heart" />
-            <ImageButton android:id="@+id/decor_star" style="@style/IconCtrl" android:src="@drawable/ic_star_d" android:contentDescription="@string/decor_star" />
-            <ImageButton android:id="@+id/decor_bia" style="@style/IconCtrl" android:src="@drawable/ic_stamp" android:contentDescription="@string/decor_bia" />
         </LinearLayout>
     </LinearLayout>
 
