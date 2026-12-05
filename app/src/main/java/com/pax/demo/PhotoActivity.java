@@ -4,7 +4,13 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.hardware.Camera;
 import android.media.AudioFormat;
 import android.media.AudioManager;
@@ -41,24 +47,28 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
     private static final int REQ_CAMERA = 101;
     private static final int PRINTER_DOTS = 384;   // largura imprimível da A930
-    private static final int MAX_PRINT_HEIGHT = 900;
+    private static final int MAX_PRINT_HEIGHT = 640;
+
+    // Decorações (figurinhas / molduras)
+    static final int DECOR_NONE = 0, DECOR_XMAS = 1, DECOR_HEART = 2, DECOR_STAR = 3, DECOR_BIA = 4;
 
     // Preview
     private View groupPreview, groupReview;
     private SurfaceView surfaceView;
-    private ImageView thermalOverlay;
+    private ImageView thermalOverlay, decorOverlay;
     private TextView tempView, countdownView;
     private Button shootButton, flipButton, flashButton, thermalButton, timerButton;
+    private Button[] decorButtons;
     // Review
     private ImageView imgReal, imgPrint;
-    private Button printButton, retakeButton, themeNoneButton, themeXmasButton;
+    private Button printButton, retakeButton;
 
     private Camera camera;
     private int cameraId = Camera.CameraInfo.CAMERA_FACING_FRONT;
     private boolean previewRunning;
     private boolean flashOn;
     private boolean thermalOn;
-    private boolean themeXmas = true;      // Natal é o padrão
+    private int decor = DECOR_XMAS;        // Natal é o padrão
     private volatile boolean busy;
     private volatile boolean processingFrame;
 
@@ -77,6 +87,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         groupReview = findViewById(R.id.group_review);
         surfaceView = (SurfaceView) findViewById(R.id.photo_preview);
         thermalOverlay = (ImageView) findViewById(R.id.photo_thermal_overlay);
+        decorOverlay = (ImageView) findViewById(R.id.photo_decor_overlay);
         tempView = (TextView) findViewById(R.id.photo_temp);
         countdownView = (TextView) findViewById(R.id.photo_countdown);
         shootButton = (Button) findViewById(R.id.photo_shoot);
@@ -88,8 +99,6 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         imgPrint = (ImageView) findViewById(R.id.photo_img_print);
         printButton = (Button) findViewById(R.id.photo_print);
         retakeButton = (Button) findViewById(R.id.photo_retake);
-        themeNoneButton = (Button) findViewById(R.id.photo_theme_none);
-        themeXmasButton = (Button) findViewById(R.id.photo_theme_xmas);
 
         surfaceView.getHolder().addCallback(this);
 
@@ -119,13 +128,48 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             flipButton.setVisibility(View.GONE);
         }
 
-        themeNoneButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { setTheme(false); }
-        });
-        themeXmasButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { setTheme(true); }
-        });
-        updateThemeButtons();
+        decorButtons = new Button[] {
+                (Button) findViewById(R.id.decor_none),
+                (Button) findViewById(R.id.decor_xmas),
+                (Button) findViewById(R.id.decor_heart),
+                (Button) findViewById(R.id.decor_star),
+                (Button) findViewById(R.id.decor_bia)
+        };
+        for (int i = 0; i < decorButtons.length; i++) {
+            final int d = i;
+            decorButtons[i].setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { selectDecor(d); }
+            });
+        }
+        updateDecorButtons();
+    }
+
+    private void selectDecor(int d) {
+        decor = d;
+        updateDecorButtons();
+        renderDecorOverlay();
+    }
+
+    private void updateDecorButtons() {
+        if (decorButtons == null) return;
+        for (int i = 0; i < decorButtons.length; i++) {
+            if (decorButtons[i] != null) {
+                decorButtons[i].setBackgroundResource(i == decor ? R.drawable.btn_sun : R.drawable.btn_grape);
+            }
+        }
+    }
+
+    private void renderDecorOverlay() {
+        if (decorOverlay == null) return;
+        final int w = decorOverlay.getWidth(), h = decorOverlay.getHeight();
+        if (w == 0 || h == 0) {
+            decorOverlay.post(new Runnable() { @Override public void run() { renderDecorOverlay(); } });
+            return;
+        }
+        if (decor == DECOR_NONE) { decorOverlay.setImageDrawable(null); return; }
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        drawDecor(new android.graphics.Canvas(b), w, h, decor, false);
+        decorOverlay.setImageBitmap(b);
     }
 
     @Override
@@ -174,6 +218,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         imgPrint.setImageBitmap(null);
         openCameraIfReady();
         try { if (camera != null && !previewRunning) { camera.startPreview(); previewRunning = true; } } catch (Exception ignored) {}
+        renderDecorOverlay();
     }
 
     private void showReview() {
@@ -182,14 +227,6 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         imgPrint.setImageBitmap(printBitmap);
         groupPreview.setVisibility(View.GONE);
         groupReview.setVisibility(View.VISIBLE);
-    }
-
-    private void setTheme(boolean xmas) { themeXmas = xmas; updateThemeButtons(); }
-
-    private void updateThemeButtons() {
-        if (themeNoneButton == null) return;
-        themeNoneButton.setBackgroundResource(themeXmas ? R.drawable.btn_grey : R.drawable.btn_sky);
-        themeXmasButton.setBackgroundResource(themeXmas ? R.drawable.btn_berry : R.drawable.btn_grey);
     }
 
     /* =========================== Câmera =========================== */
@@ -209,6 +246,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             if (thermalOn) camera.setPreviewCallback(thermalCallback);
             updateFlashButton();
             updateThermalButton();
+            renderDecorOverlay();
         } catch (Exception e) {
             Toast.makeText(this, getString(R.string.photo_camera_error) + " " + e.getMessage(),
                     Toast.LENGTH_LONG).show();
@@ -444,18 +482,26 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
     private void processPicture(final byte[] jpeg) {
         final boolean thermal = thermalOn;
+        final int decorNow = decor;
         new Thread(new Runnable() {
             @Override public void run() {
                 Bitmap real = null, print = null;
                 try {
-                    Bitmap scaled = decodeAndScale(jpeg);
-                    if (thermal) {
-                        real = colorizeThermal(scaled);
-                        scaled.recycle();
-                    } else {
-                        real = scaled;
+                    Bitmap base = decodeAndScale(jpeg);
+                    Bitmap photo;
+                    if (thermal) { photo = colorizeThermal(base); base.recycle(); }
+                    else { photo = base; }
+                    if (!photo.isMutable()) {
+                        Bitmap m = photo.copy(Bitmap.Config.ARGB_8888, true);
+                        photo.recycle(); photo = m;
                     }
-                    print = toMonochrome(real);
+                    print = toMonochrome(photo);  // mono limpo (sem decoração)
+                    // desenha a decoração: colorida na foto, preta no que vai imprimir
+                    if (decorNow != DECOR_NONE) {
+                        drawDecor(new Canvas(photo), photo.getWidth(), photo.getHeight(), decorNow, false);
+                        drawDecor(new Canvas(print), print.getWidth(), print.getHeight(), decorNow, true);
+                    }
+                    real = photo;
                 } catch (Throwable ignored) {}
                 final Bitmap fReal = real, fPrint = print;
                 ui.post(new Runnable() {
@@ -546,8 +592,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         printButton.setEnabled(false);
         retakeButton.setEnabled(false);
         final Bitmap toPrint = printBitmap;
-        final boolean xmas = themeXmas;
-        if (xmas) playHoHoHo();
+        if (decor == DECOR_XMAS) playHoHoHo();
         new Thread(new Runnable() {
             @Override public void run() {
                 String error = null;
@@ -555,17 +600,9 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                     IPrinter printer = NeptuneLiteUser.getInstance()
                             .getDal(getApplicationContext()).getPrinter();
                     printer.init();
-                    if (xmas) {
-                        printer.printStr("\n" + getString(R.string.photo_xmas_line1) + "\n\n", null);
-                    } else {
-                        printer.printStr("\n", null);
-                    }
+                    printer.printStr("\n", null);
                     printer.printBitmapWithMonoThreshold(toPrint, 128);
-                    if (xmas) {
-                        printer.printStr("\n" + getString(R.string.photo_xmas_line2) + "\n\n\n", null);
-                    } else {
-                        printer.printStr("\n\n\n", null);
-                    }
+                    printer.printStr("\n\n\n", null);
                     int ret = printer.start();
                     if (ret != 0) error = getString(R.string.text_pad_print_status_error, ret);
                 } catch (Throwable t) {
@@ -613,13 +650,14 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                             double env = Math.sin(Math.PI * t); // fade suave
                             double ph = 2 * Math.PI * f * (i / (double) sr);
                             double s = 0.7 * Math.sin(ph) + 0.3 * Math.sin(2 * ph);
-                            buf[idx++] = (short) (s * env * Short.MAX_VALUE * 0.8);
+                            buf[idx++] = (short) (s * env * Short.MAX_VALUE * 0.95);
                         }
                         for (int i = 0; i < gap && idx < total; i++) buf[idx++] = 0;
                     }
                     AudioTrack tr = new AudioTrack(AudioManager.STREAM_MUSIC, sr,
                             AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
                             buf.length * 2, AudioTrack.MODE_STREAM);
+                    try { tr.setStereoVolume(1.0f, 1.0f); } catch (Throwable ignored) {}
                     tr.play();
                     tr.write(buf, 0, buf.length);
                     Thread.sleep((long) (total / (double) sr * 1000) + 100);
@@ -628,6 +666,128 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                 } catch (Throwable ignored) {}
             }
         }, "HoHoHo").start();
+    }
+
+    /* =========================== Decorações =========================== */
+
+    private void drawDecor(Canvas c, int w, int h, int type, boolean print) {
+        int main;
+        switch (type) {
+            case DECOR_XMAS:  main = print ? Color.BLACK : 0xFF2E7D32; break;
+            case DECOR_HEART: main = print ? Color.BLACK : 0xFFD81B60; break;
+            case DECOR_STAR:  main = print ? Color.BLACK : 0xFF1565C0; break;
+            case DECOR_BIA:   main = print ? Color.BLACK : 0xFFF9A825; break;
+            default: return;
+        }
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float sw = Math.max(4f, w * 0.028f);
+
+        // moldura
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(sw);
+        p.setColor(main);
+        float in = sw;
+        float rad = w * 0.06f;
+        c.drawRoundRect(new RectF(in, in, w - in, h - in), rad, rad, p);
+
+        // figurinhas nos cantos
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(main);
+        float cs = w * 0.085f;
+        float m = sw + cs * 1.3f;
+        float[][] corners = {{m, m}, {w - m, m}, {m, h - m}, {w - m, h - m}};
+        for (int i = 0; i < 4; i++) {
+            float cx = corners[i][0], cy = corners[i][1];
+            switch (type) {
+                case DECOR_XMAS:  if (i == 0 || i == 3) drawTree(c, cx, cy, cs, p); else drawStar(c, cx, cy, cs, p); break;
+                case DECOR_HEART: drawHeart(c, cx, cy, cs, p); break;
+                case DECOR_STAR:  drawStar(c, cx, cy, cs, p); break;
+                case DECOR_BIA:   drawStar(c, cx, cy, cs * 0.8f, p); break;
+            }
+        }
+
+        // texto / carimbo
+        if (type == DECOR_XMAS) {
+            drawLabel(c, w, h, new String[]{getString(R.string.photo_xmas_line1), getString(R.string.photo_xmas_line2)}, main);
+        } else if (type == DECOR_BIA) {
+            drawStamp(c, w, h, main);
+        } else {
+            drawLabel(c, w, h, new String[]{getString(R.string.decor_bia_text)}, main);
+        }
+    }
+
+    private void drawLabel(Canvas c, int w, int h, String[] lines, int main) {
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setTypeface(Typeface.DEFAULT_BOLD);
+        float ts = w * 0.065f;
+        tp.setTextSize(ts);
+        tp.setTextAlign(Paint.Align.CENTER);
+        float pad = ts * 0.5f;
+        float totalH = lines.length * ts * 1.25f + pad * 2;
+        float cy = h - totalH - w * 0.04f;
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bg.setColor(Color.WHITE);
+        float bw = w * 0.80f;
+        RectF rr = new RectF((w - bw) / 2, cy, (w + bw) / 2, cy + totalH);
+        c.drawRoundRect(rr, ts * 0.4f, ts * 0.4f, bg);
+        Paint ob = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ob.setStyle(Paint.Style.STROKE); ob.setStrokeWidth(Math.max(2f, w * 0.008f)); ob.setColor(main);
+        c.drawRoundRect(rr, ts * 0.4f, ts * 0.4f, ob);
+        tp.setColor(main);
+        float ty = cy + pad + ts;
+        for (String ln : lines) { c.drawText(ln, w / 2f, ty, tp); ty += ts * 1.25f; }
+    }
+
+    private void drawStamp(Canvas c, int w, int h, int main) {
+        float r = w * 0.17f;
+        float cx = w - r - w * 0.08f, cy = h - r - w * 0.08f;
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bg.setColor(Color.WHITE);
+        c.drawCircle(cx, cy, r, bg);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(3f, w * 0.015f)); p.setColor(main);
+        c.drawCircle(cx, cy, r, p);
+        c.drawCircle(cx, cy, r * 0.82f, p);
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setTypeface(Typeface.DEFAULT_BOLD); tp.setColor(main); tp.setTextAlign(Paint.Align.CENTER);
+        tp.setTextSize(r * 0.42f);
+        c.drawText(getString(R.string.decor_bia_text), cx, cy - r * 0.05f, tp);
+        tp.setTextSize(r * 0.32f);
+        c.drawText("2026", cx, cy + r * 0.38f, tp);
+    }
+
+    private void drawStar(Canvas c, float cx, float cy, float r, Paint p) {
+        Path path = new Path();
+        for (int i = 0; i < 10; i++) {
+            double ang = Math.PI / 5 * i - Math.PI / 2;
+            float rr = (i % 2 == 0) ? r : r * 0.45f;
+            float x = cx + (float) (Math.cos(ang) * rr);
+            float y = cy + (float) (Math.sin(ang) * rr);
+            if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+        }
+        path.close();
+        c.drawPath(path, p);
+    }
+
+    private void drawHeart(Canvas c, float cx, float cy, float r, Paint p) {
+        c.drawCircle(cx - r * 0.5f, cy - r * 0.2f, r * 0.55f, p);
+        c.drawCircle(cx + r * 0.5f, cy - r * 0.2f, r * 0.55f, p);
+        Path tri = new Path();
+        tri.moveTo(cx - r * 1.02f, cy);
+        tri.lineTo(cx + r * 1.02f, cy);
+        tri.lineTo(cx, cy + r * 1.1f);
+        tri.close();
+        c.drawPath(tri, p);
+    }
+
+    private void drawTree(Canvas c, float cx, float cy, float r, Paint p) {
+        Path t = new Path();
+        t.moveTo(cx, cy - r);
+        t.lineTo(cx - r * 0.8f, cy + r * 0.5f);
+        t.lineTo(cx + r * 0.8f, cy + r * 0.5f);
+        t.close();
+        c.drawPath(t, p);
+        c.drawRect(cx - r * 0.15f, cy + r * 0.5f, cx + r * 0.15f, cy + r * 0.85f, p);
     }
 
     /* =========================== SurfaceHolder =========================== */

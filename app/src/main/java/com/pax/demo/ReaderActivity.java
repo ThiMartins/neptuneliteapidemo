@@ -186,7 +186,7 @@ public class ReaderActivity extends AppCompatActivity {
         if (now - lastApprovedAt < 1500) return; // evita repetir em rajada
         lastApprovedAt = now;
 
-        if (beepEnabled) { beep(); beep(); }
+        if (beepEnabled) kaChing();
         if (printEnabled) printReceipt();
 
         showStatus(getString(R.string.status_approved), R.drawable.ic_happy, R.color.kid_grass_dark);
@@ -324,6 +324,45 @@ public class ReaderActivity extends AppCompatActivity {
                 try { playTone(800, 250); } catch (Exception e) { Log.e(TAG, "beep: " + e.getMessage()); }
             }
         }, "Beep").start();
+    }
+
+    /** Som de caixa registradora "ka-ching": dois sininhos ascendentes com decaimento. */
+    private void kaChing() {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    int sr = 22050;
+                    int n1 = (int) (0.12 * sr);
+                    int gap = (int) (0.04 * sr);
+                    int n2 = (int) (0.45 * sr);
+                    short[] buf = new short[n1 + gap + n2];
+                    int idx = 0;
+                    idx = bell(buf, idx, sr, 1318.5, n1, 10); // Mi
+                    for (int i = 0; i < gap; i++) buf[idx++] = 0;
+                    idx = bell(buf, idx, sr, 1760.0, n2, 6);   // Lá (sustenta)
+                    AudioTrack track = new AudioTrack(AudioManager.STREAM_MUSIC, sr,
+                            AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
+                            buf.length * 2, AudioTrack.MODE_STREAM);
+                    try { track.setStereoVolume(1.0f, 1.0f); } catch (Throwable ignored) {}
+                    track.play();
+                    track.write(buf, 0, buf.length);
+                    Thread.sleep((long) (buf.length / (double) sr * 1000) + 80);
+                    try { track.stop(); } catch (Throwable ignore) {}
+                    try { track.release(); } catch (Throwable ignore) {}
+                } catch (Exception e) { Log.e(TAG, "kaching: " + e.getMessage()); }
+            }
+        }, "KaChing").start();
+    }
+
+    /** Escreve um sininho (tom + 2º harmônico) com decaimento exponencial; devolve o novo índice. */
+    private int bell(short[] buf, int idx, int sr, double freq, int len, double decay) {
+        for (int i = 0; i < len && idx < buf.length; i++) {
+            double t = i / (double) sr;
+            double env = Math.exp(-decay * t);
+            double s = 0.7 * Math.sin(2 * Math.PI * freq * t) + 0.3 * Math.sin(2 * Math.PI * 2 * freq * t);
+            buf[idx++] = (short) (s * env * Short.MAX_VALUE * 0.95);
+        }
+        return idx;
     }
 
     private void playTone(int freqHz, int durationMs) throws InterruptedException {

@@ -34,6 +34,12 @@
     <string name="photo_print">Imprimir</string>
     <string name="photo_label_real">Foto</string>
     <string name="photo_label_print">Vai imprimir assim</string>
+    <string name="decor_none">Nada</string>
+    <string name="decor_xmas">Natal</string>
+    <string name="decor_heart">Coração</string>
+    <string name="decor_star">Estrela</string>
+    <string name="decor_bia">Bia</string>
+    <string name="decor_bia_text">da Bia</string>
     <string name="photo_theme_label">Tema:</string>
     <string name="photo_theme_none">Sem tema</string>
     <string name="photo_theme_xmas">Natal</string>
