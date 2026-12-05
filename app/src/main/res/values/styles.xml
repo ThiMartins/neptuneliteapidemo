@@ -51,12 +51,12 @@
     </style>
 
     <style name="IconCtrl">
-        <item name="android:layout_width">54dp</item>
-        <item name="android:layout_height">54dp</item>
-        <item name="android:layout_margin">8dp</item>
+        <item name="android:layout_width">46dp</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:layout_margin">5dp</item>
         <item name="android:background">@drawable/ctrl_circle</item>
         <item name="android:scaleType">centerInside</item>
-        <item name="android:padding">11dp</item>
+        <item name="android:padding">9dp</item>
         <item name="android:tint">@color/kid_white</item>
     </style>
 
