@@ -669,13 +669,21 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                 @Override public void onCompletion(MediaPlayer m) { try { m.release(); } catch (Throwable ignored) {} }
             });
             mp.start();
-            // corta em 1,5s: só o "ho ho ho"
+            // só o "ho ho ho": 1,3s com fade-out nos últimos ~400ms
+            final float baseVol = 0.55f;
+            final int total = 1300, fadeStart = 900;
+            for (int t = fadeStart; t <= total; t += 60) {
+                final float v = baseVol * Math.max(0f, 1f - (t - fadeStart) / (float) (total - fadeStart));
+                ui.postDelayed(new Runnable() {
+                    @Override public void run() { try { mp.setVolume(v, v); } catch (Throwable ignored) {} }
+                }, t);
+            }
             ui.postDelayed(new Runnable() {
                 @Override public void run() {
                     try { if (mp.isPlaying()) mp.stop(); } catch (Throwable ignored) {}
                     try { mp.release(); } catch (Throwable ignored) {}
                 }
-            }, 1500);
+            }, total);
         } catch (Throwable ignored) {}
     }
 
