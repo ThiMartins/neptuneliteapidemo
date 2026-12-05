@@ -342,7 +342,9 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     }
 
     private void updateFlashButton() {
-        flashButton.setEnabled(cameraHasFlash());
+        boolean has = cameraHasFlash();
+        flashButton.setEnabled(has);
+        flashButton.setAlpha(has ? 1f : 0.35f);  // esmaecido quando não há flash (frontal)
         flashButton.setColorFilter(flashOn ? 0xFFFFCA28 : 0xFFFFFFFF);
     }
 
