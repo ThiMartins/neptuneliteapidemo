@@ -719,8 +719,8 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             float cx = corners[i][0], cy = corners[i][1];
             switch (type) {
                 case DECOR_XMAS:  if (i == 0 || i == 3) drawTree(c, cx, cy, cs, p); else drawStar(c, cx, cy, cs, p); break;
-                case DECOR_HEART: drawHeart(c, cx, cy, cs, p); break;
-                case DECOR_STAR:  drawStar(c, cx, cy, cs, p); break;
+                case DECOR_HEART: if (i < 2) drawHeart(c, cx, cy, cs, p); break;  // só em cima
+                case DECOR_STAR:  if (i < 2) drawStar(c, cx, cy, cs, p); break;   // só em cima
                 case DECOR_BIA:   drawStar(c, cx, cy, cs * 0.8f, p); break;
             }
         }
@@ -731,7 +731,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         } else if (type == DECOR_BIA) {
             drawStamp(c, w, h, main);
         } else {
-            drawLabel(c, w, h, new String[]{getString(R.string.decor_bia_text)}, main);
+            drawLabel(c, w, h, new String[]{getString(R.string.photo_xmas_line2)}, main);  // "com carinho, Bia"
         }
     }
 
@@ -758,21 +758,20 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     }
 
     private void drawStamp(Canvas c, int w, int h, int main) {
-        float r = w * 0.135f;
-        float cx = w - r - w * 0.07f, cy = h - r - w * 0.07f;
+        float r = w * 0.18f;  // maior
+        float cx = w - r - w * 0.06f, cy = h - r - w * 0.06f;
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
         bg.setColor(Color.WHITE);
         c.drawCircle(cx, cy, r, bg);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(3f, w * 0.015f)); p.setColor(main);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(3f, w * 0.016f)); p.setColor(main);
         c.drawCircle(cx, cy, r, p);
         c.drawCircle(cx, cy, r * 0.82f, p);
         Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
         tp.setTypeface(Typeface.DEFAULT_BOLD); tp.setColor(main); tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTextSize(r * 0.42f);
-        c.drawText(getString(R.string.decor_bia_text), cx, cy - r * 0.05f, tp);
-        tp.setTextSize(r * 0.32f);
-        c.drawText("2026", cx, cy + r * 0.38f, tp);
+        tp.setTextSize(r * 0.78f);  // só "Bia", grande
+        float baseline = cy - (tp.descent() + tp.ascent()) / 2f;
+        c.drawText(getString(R.string.decor_bia_text), cx, baseline, tp);
     }
 
     private void drawStar(Canvas c, float cx, float cy, float r, Paint p) {
