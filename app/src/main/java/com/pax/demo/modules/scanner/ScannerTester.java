@@ -40,7 +40,6 @@ public class ScannerTester extends BaseTester {
         scanner.setPort(EUartPort.COM1);
         scanner.open();
         logTrue("open");
-        try { scanner.setFlashOn(true); } catch (Throwable ignored) {}  // luz ajuda a ler
         setTimeOut(timeout);
         scanner.setContinuousTimes(1);
         scanner.setContinuousInterval(1000);
