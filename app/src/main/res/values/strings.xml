@@ -39,12 +39,12 @@
     <string name="decor_heart">Coração</string>
     <string name="decor_star">Estrela</string>
     <string name="decor_bia">Bia</string>
-    <string name="decor_bia_text">da Bia</string>
+    <string name="decor_bia_text">Bia</string>
     <string name="photo_theme_label">Tema:</string>
     <string name="photo_theme_none">Sem tema</string>
     <string name="photo_theme_xmas">Natal</string>
     <string name="photo_xmas_line1">*** FELIZ NATAL 2026 ***</string>
-    <string name="photo_xmas_line2">com carinho, da Bia</string>
+    <string name="photo_xmas_line2">com carinho, Bia</string>
     <string name="photo_no_permission">Permissão de câmera negada.</string>
     <string name="photo_camera_error">Não foi possível abrir a câmera.</string>
     <string name="photo_print_success">Foto enviada para impressão.</string>
