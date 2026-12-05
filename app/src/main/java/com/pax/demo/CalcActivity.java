@@ -103,6 +103,7 @@ public class CalcActivity extends AppCompatActivity {
 
     /** Som de caixa registradora ao calcular (arquivo em res/raw). */
     private void playCash() {
+        if (!getSharedPreferences("loja", MODE_PRIVATE).getBoolean("som", true)) return;
         try {
             final MediaPlayer mp = MediaPlayer.create(this, R.raw.kaching);
             if (mp == null) return;

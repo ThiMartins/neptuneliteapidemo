@@ -595,6 +595,10 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
     private void printCurrent() {
         if (busy || printBitmap == null) return;
+        if (!getSharedPreferences("loja", MODE_PRIVATE).getBoolean("imprimir", true)) {
+            Toast.makeText(this, "Impressão desligada", Toast.LENGTH_SHORT).show();
+            return;
+        }
         busy = true;
         printButton.setEnabled(false);
         retakeButton.setEnabled(false);
@@ -659,6 +663,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
     /** Som de Papai Noel "ho ho ho" sintetizado (três grunhidos graves descendentes). */
     private void playHoHoHo() {
+        if (!getSharedPreferences("loja", MODE_PRIVATE).getBoolean("som", true)) return;
         try {
             final MediaPlayer mp = MediaPlayer.create(this, R.raw.hohoho);
             if (mp == null) return;

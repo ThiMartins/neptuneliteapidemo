@@ -125,6 +125,10 @@ public class TextPadActivity extends AppCompatActivity {
         if (input == null) {
             return;
         }
+        if (!getSharedPreferences("loja", MODE_PRIVATE).getBoolean("imprimir", true)) {
+            Toast.makeText(this, "Impressão desligada", Toast.LENGTH_SHORT).show();
+            return;
+        }
         CharSequence current = input.getText();
         final String printable = current == null ? "" : current.toString().trim();
         if (printable.length() == 0) {

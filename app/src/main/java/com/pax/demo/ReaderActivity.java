@@ -2,6 +2,9 @@ package com.pax.demo;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.media.AudioTrack;
 import android.media.MediaPlayer;
 import android.media.AudioFormat;
@@ -12,12 +15,17 @@ import android.os.Looper;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 import com.pax.dal.IPrinter;
 import com.pax.dal.entity.EPiccRemoveMode;
@@ -98,16 +106,24 @@ public class ReaderActivity extends AppCompatActivity {
         cbBeep   = (CheckBox) findViewById(R.id.cb_beep);
         cbPrint  = (CheckBox) findViewById(R.id.cb_print);
 
+        beepEnabled = getSharedPreferences("loja", MODE_PRIVATE).getBoolean("som", true);
         if (cbBeep != null) {
             cbBeep.setChecked(beepEnabled);
             cbBeep.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) { beepEnabled = isChecked; }
+                @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) {
+                    beepEnabled = isChecked;
+                    getSharedPreferences("loja", MODE_PRIVATE).edit().putBoolean("som", isChecked).apply();
+                }
             });
         }
+        printEnabled = getSharedPreferences("loja", MODE_PRIVATE).getBoolean("imprimir", true);
         if (cbPrint != null) {
             cbPrint.setChecked(printEnabled);
             cbPrint.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-                @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) { printEnabled = isChecked; }
+                @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) {
+                    printEnabled = isChecked;
+                    getSharedPreferences("loja", MODE_PRIVATE).edit().putBoolean("imprimir", isChecked).apply();
+                }
             });
         }
 
@@ -214,10 +230,62 @@ public class ReaderActivity extends AppCompatActivity {
             @Override public void run() {
                 appendLine(">>> CARTAO APROVADO <<<");
                 showStatus(getString(R.string.status_approved), R.drawable.ic_happy, R.color.kid_grass_dark);
+                showConfetti();
                 if (beepEnabled) kaChing();
                 blinkThenPrint();
             }
         });
+    }
+
+    /** Chuva de confete na tela ao aprovar a compra. */
+    private void showConfetti() {
+        try {
+            final ViewGroup root = (ViewGroup) findViewById(android.R.id.content);
+            if (root == null) return;
+            final ConfettiView cv = new ConfettiView(this);
+            root.addView(cv, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            mainHandler.postDelayed(new Runnable() {
+                @Override public void run() { try { root.removeView(cv); } catch (Throwable ignored) {} }
+            }, 2200);
+        } catch (Throwable ignored) {}
+    }
+
+    /** View simples que anima confete caindo por ~2s. */
+    static class ConfettiView extends View {
+        private final List<float[]> parts = new ArrayList<>(); // x,y,vx,vy,size,rot,vrot,color
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int[] colors = {0xFFEF5350, 0xFF42A5F5, 0xFF66BB6A, 0xFFFFCA28, 0xFFAB47BC, 0xFFFF8A65};
+        private long start;
+
+        ConfettiView(Context c) { super(c); setWillNotDraw(false); }
+
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            parts.clear();
+            Random r = new Random();
+            for (int i = 0; i < 90; i++) {
+                parts.add(new float[]{
+                        r.nextInt(Math.max(1, w)), -r.nextInt(Math.max(1, h / 2)) - 20,
+                        (r.nextFloat() - 0.5f) * 7f, 7f + r.nextFloat() * 11f,
+                        12f + r.nextFloat() * 16f, r.nextFloat() * 360f, (r.nextFloat() - 0.5f) * 22f,
+                        r.nextInt(colors.length)
+                });
+            }
+            start = System.currentTimeMillis();
+            postInvalidateOnAnimation();
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            for (float[] q : parts) {
+                q[0] += q[2]; q[1] += q[3]; q[5] += q[6];
+                paint.setColor(colors[(int) q[7]]);
+                c.save();
+                c.rotate(q[5], q[0], q[1]);
+                c.drawRect(q[0] - q[4] / 2, q[1] - q[4] / 3, q[0] + q[4] / 2, q[1] + q[4] / 3, paint);
+                c.restore();
+            }
+            if (System.currentTimeMillis() - start < 2000) postInvalidateOnAnimation();
+        }
     }
 
     /** Pisca o contorno do card da lojinha e então imprime o cupom. */
