@@ -3,8 +3,37 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="@android:color/white">
+    android:padding="12dp"
+    android:background="@color/kid_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/text_back"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_back"
+            android:tint="@color/kid_sky_dark"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/photo_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/text_pad_title"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="@color/kid_sky_dark"
+            android:gravity="center" />
+
+        <View android:layout_width="56dp" android:layout_height="1dp" />
+    </LinearLayout>
 
     <EditText
         android:id="@+id/text_input"
@@ -13,26 +42,30 @@
         android:layout_weight="1"
         android:hint="@string/text_pad_input_hint"
         android:gravity="center"
-        android:textColor="@android:color/black"
+        android:textColor="@color/kid_ink"
+        android:textColorHint="@color/kid_grey"
         android:textSize="48sp"
         android:textStyle="bold"
         android:inputType="textCapSentences|textMultiLine"
         android:maxLines="6"
         android:minLines="2"
         android:overScrollMode="always"
-        android:background="@android:color/transparent"
+        android:background="@drawable/card_cream"
         android:textCursorDrawable="@null"
         android:lineSpacingMultiplier="1.2"
-        android:padding="16dp" />
+        android:padding="20dp" />
 
     <Button
         android:id="@+id/btn_print_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:padding="16dp"
+        android:layout_marginTop="16dp"
+        android:minHeight="72dp"
         android:text="@string/text_pad_print_label"
         android:textAllCaps="false"
-        android:textSize="20sp" />
+        android:textStyle="bold"
+        android:textColor="@color/kid_white"
+        android:textSize="20sp"
+        android:background="@drawable/btn_grass" />
 
 </LinearLayout>

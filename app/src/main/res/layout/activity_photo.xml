@@ -11,66 +11,132 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <SurfaceView
-            android:id="@+id/photo_preview"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1">
+
+            <SurfaceView
+                android:id="@+id/photo_preview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <ImageView
+                android:id="@+id/photo_thermal_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/photo_temp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="12dp"
+                android:background="#99000000"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:textColor="@color/kid_white"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/photo_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:textColor="@color/kid_white"
+                android:textSize="120sp"
+                android:textStyle="bold"
+                android:shadowColor="#000000"
+                android:shadowDx="0" android:shadowDy="0" android:shadowRadius="18"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:padding="8dp">
 
-            <Button
-                android:id="@+id/photo_flip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:minHeight="64dp"
-                android:text="@string/photo_flip"
-                android:textAllCaps="false"
-                android:textSize="15sp" />
-
-            <Button
-                android:id="@+id/photo_flash"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:minHeight="64dp"
-                android:text="@string/photo_flash_off"
-                android:textAllCaps="false"
-                android:textSize="15sp" />
-
-            <Button
-                android:id="@+id/photo_shoot"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="64dp"
-                android:text="@string/photo_shoot"
-                android:textAllCaps="false"
-                android:textStyle="bold"
-                android:textSize="17sp"
-                android:background="@android:color/holo_green_light" />
+            <Button android:id="@+id/photo_flip" style="@style/PhotoMini" android:text="@string/photo_flip" />
+            <Button android:id="@+id/photo_flash" style="@style/PhotoMini" android:text="@string/photo_flash_label" />
+            <Button android:id="@+id/photo_thermal" style="@style/PhotoMini" android:text="@string/photo_thermal_label" />
+            <Button android:id="@+id/photo_timer" style="@style/PhotoMini" android:text="@string/photo_timer" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/photo_shoot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"
+            android:minHeight="72dp"
+            android:text="@string/photo_shoot"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            android:textColor="@color/kid_white"
+            android:background="@drawable/btn_grass" />
     </LinearLayout>
 
-    <!-- ESTADO 2: REVISÃO (foto real + como vai imprimir) -->
+    <!-- ESTADO 2: REVISÃO -->
     <LinearLayout
         android:id="@+id/group_review"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:visibility="gone"
-        android:background="@android:color/white">
+        android:background="@color/kid_bg">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:text="@string/photo_theme_label"
+                android:textColor="@color/kid_ink"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:layout_marginEnd="10dp" />
+
+            <Button
+                android:id="@+id/photo_theme_none"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:minHeight="56dp"
+                android:text="@string/photo_theme_none"
+                android:textAllCaps="false"
+                android:textColor="@color/kid_white"
+                android:background="@drawable/btn_sky" />
+
+            <Button
+                android:id="@+id/photo_theme_xmas"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="56dp"
+                android:text="@string/photo_theme_xmas"
+                android:textAllCaps="false"
+                android:textColor="@color/kid_white"
+                android:background="@drawable/btn_grey" />
+        </LinearLayout>
 
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@android:color/darker_gray">
+            android:background="@color/kid_grey">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -89,7 +155,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/photo_label_real"
-                        android:textColor="@android:color/black"
+                        android:textColor="@color/kid_ink"
                         android:textStyle="bold"
                         android:gravity="center"
                         android:padding="4dp" />
@@ -99,7 +165,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:adjustViewBounds="true"
-                        android:background="@android:color/white"
+                        android:background="@color/kid_white"
                         android:scaleType="fitStart" />
                 </LinearLayout>
 
@@ -114,7 +180,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/photo_label_print"
-                        android:textColor="@android:color/black"
+                        android:textColor="@color/kid_ink"
                         android:textStyle="bold"
                         android:gravity="center"
                         android:padding="4dp" />
@@ -124,7 +190,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:adjustViewBounds="true"
-                        android:background="@android:color/white"
+                        android:background="@color/kid_white"
                         android:scaleType="fitStart" />
                 </LinearLayout>
             </LinearLayout>
@@ -134,7 +200,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:padding="10dp">
 
             <Button
                 android:id="@+id/photo_retake"
@@ -142,23 +208,25 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
-                android:minHeight="64dp"
+                android:minHeight="68dp"
                 android:text="@string/photo_retake"
                 android:textAllCaps="false"
-                android:textSize="17sp"
-                android:background="@android:color/holo_orange_light" />
+                android:textSize="18sp"
+                android:textColor="@color/kid_white"
+                android:background="@drawable/btn_orange" />
 
             <Button
                 android:id="@+id/photo_print"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="64dp"
+                android:minHeight="68dp"
                 android:text="@string/photo_print"
                 android:textAllCaps="false"
                 android:textStyle="bold"
-                android:textSize="17sp"
-                android:background="@android:color/holo_green_light" />
+                android:textSize="18sp"
+                android:textColor="@color/kid_white"
+                android:background="@drawable/btn_grass" />
         </LinearLayout>
     </LinearLayout>
 

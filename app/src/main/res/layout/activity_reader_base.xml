@@ -1,151 +1,153 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp"
-    android:background="@android:color/white">
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@color/kid_bg">
 
-    <!-- Título -->
+    <!-- Cabeçalho -->
     <TextView
         android:id="@+id/tv_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/reader_title"
-        android:textSize="26sp"
+        android:textSize="30sp"
         android:textStyle="bold"
-        android:textColor="@android:color/black"
+        android:textColor="@color/kid_grape_dark"
         android:gravity="center"
-        android:layout_alignParentTop="true"
-        android:layout_marginBottom="12dp" />
+        android:paddingBottom="8dp" />
 
-    <!-- Botão principal -->
+    <!-- Card de status (mascote + mensagem) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="@drawable/card_cream"
+        android:padding="12dp"
+        android:layout_marginBottom="12dp">
+
+        <ImageView
+            android:id="@+id/img_mascot"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:src="@drawable/ic_store"
+            android:tint="@color/kid_grey" />
+
+        <TextView
+            android:id="@+id/tv_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/status_closed"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="@color/kid_ink"
+            android:gravity="center"
+            android:paddingTop="10dp" />
+    </LinearLayout>
+
+    <!-- Botão principal: Abrir/Fechar Loja (com ícone de caixa) -->
     <Button
         android:id="@+id/btn_start"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="64dp"
+        android:minHeight="76dp"
         android:text="@string/reader_start_open"
         android:textStyle="bold"
-        android:textSize="18sp"
+        android:textSize="22sp"
+        android:textColor="@color/kid_white"
         android:textAllCaps="false"
-        android:layout_below="@id/tv_title"
-        android:layout_marginBottom="8dp" />
+        android:drawableStart="@drawable/ic_cash_register"
+        android:drawablePadding="10dp"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:background="@drawable/btn_grass"
+        android:layout_marginBottom="12dp" />
 
-    <!-- Botão Calculadora (simples, para não interferir nas leituras) -->
-    <Button
-        android:id="@+id/btn_calc"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="64dp"
-        android:text="@string/reader_calc_label"
-        android:textAllCaps="false"
-        android:textSize="18sp"
-        android:background="@android:color/holo_orange_light"
-        android:layout_below="@id/btn_start"
-        android:layout_marginBottom="8dp" />
-
-    <Button
-        android:id="@+id/btn_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="64dp"
-        android:text="@string/reader_text_pad_label"
-        android:textAllCaps="false"
-        android:textSize="18sp"
-        android:background="@android:color/holo_blue_bright"
-        android:layout_below="@id/btn_calc"
-        android:layout_marginBottom="8dp" />
-
-    <Button
-        android:id="@+id/btn_photo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="64dp"
-        android:text="@string/reader_photo_label"
-        android:textAllCaps="false"
-        android:textSize="18sp"
-        android:background="@android:color/holo_green_light"
-        android:layout_below="@id/btn_text"
-        android:layout_marginBottom="8dp" />
-
-    <!-- Área de resultados com rolagem -->
-    <ScrollView
-        android:id="@+id/scroll_container"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@id/btn_photo"
-        android:layout_above="@+id/controls_footer"
-        android:fillViewport="true"
-        android:paddingTop="8dp">
-
-        <TextView
-            android:id="@+id/tv_result"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Resultado aparecerá aqui"
-            android:textColor="@android:color/black"
-            android:textSize="14sp"
-            android:scrollbars="vertical"
-            android:padding="8dp"
-            android:lineSpacingExtra="2dp" />
-    </ScrollView>
-
-    <!-- Rodapé com Limpar, Print, Beep e DAL -->
+    <!-- Linha de ações didáticas -->
     <LinearLayout
-        android:id="@+id/controls_footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:gravity="end|center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:layout_marginBottom="10dp">
 
-        <!-- Botão Limpar -->
         <Button
-            android:id="@+id/btn_clear"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Limpar"
-            android:textSize="11sp"
-            android:padding="6dp"
-            android:layout_marginEnd="12dp"
-            android:background="@android:color/holo_blue_light"
-            android:textColor="@android:color/white" />
+            android:id="@+id/btn_text"
+            android:layout_width="0dp"
+            android:layout_height="110dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="@string/reader_text_pad_label"
+            android:textColor="@color/kid_white"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:drawableTop="@drawable/ic_text"
+            android:drawablePadding="4dp"
+            android:background="@drawable/btn_sky" />
 
-        <!-- Toggle Print -->
-        <CheckBox
-            android:id="@+id/cb_print"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Print"
-            android:checked="false"
-            android:textColor="@android:color/black"
-            android:layout_marginEnd="12dp"
-            android:textSize="13sp"/>
+        <Button
+            android:id="@+id/btn_photo"
+            android:layout_width="0dp"
+            android:layout_height="110dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="@string/reader_photo_label"
+            android:textColor="@color/kid_white"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:drawableTop="@drawable/ic_camera"
+            android:drawablePadding="4dp"
+            android:background="@drawable/btn_orange" />
 
-        <!-- Toggle Beep -->
+        <Button
+            android:id="@+id/btn_calc"
+            android:layout_width="0dp"
+            android:layout_height="110dp"
+            android:layout_weight="1"
+            android:text="@string/reader_calc_label"
+            android:textColor="@color/kid_white"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:drawableTop="@drawable/ic_calc"
+            android:drawablePadding="4dp"
+            android:background="@drawable/btn_grape" />
+    </LinearLayout>
+
+    <!-- Rodapé: som / imprimir -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
         <CheckBox
             android:id="@+id/cb_beep"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Beep"
+            android:text="@string/toggle_sound"
+            android:textColor="@color/kid_ink"
+            android:textSize="15sp"
             android:checked="true"
-            android:textColor="@android:color/black"
-            android:layout_marginEnd="12dp"
-            android:textSize="13sp"/>
+            android:layout_marginEnd="24dp" />
 
-        <!-- Botão DAL (oculto, mantém compatibilidade) -->
-        <Button
-            android:visibility="gone"
-            android:id="@+id/btn_open_dal"
+        <CheckBox
+            android:id="@+id/cb_print"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="DAL"
-            android:textSize="11sp"
-            android:padding="6dp"
-            android:alpha="0.9"
-            android:background="@android:color/darker_gray"
-            android:textColor="@android:color/white" />
+            android:text="@string/toggle_print"
+            android:textColor="@color/kid_ink"
+            android:textSize="15sp"
+            android:checked="true" />
     </LinearLayout>
 
-</RelativeLayout>
+    <!-- DAL oculto (acesso por toque longo no título) -->
+    <Button
+        android:id="@+id/btn_open_dal"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        android:text="DAL" />
+
+</LinearLayout>

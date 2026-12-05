@@ -19,7 +19,7 @@ import com.pax.neptunelite.api.NeptuneLiteUser;
 
 public class TextPadActivity extends AppCompatActivity {
 
-    private static final long PRINT_HOLD_DURATION_MS = 3000L;
+    private static final long PRINT_HOLD_DURATION_MS = 2000L;
     private EditText input;
     private Button printButton;
 
@@ -42,6 +42,13 @@ public class TextPadActivity extends AppCompatActivity {
 
         input = (EditText) findViewById(R.id.text_input);
         printButton = (Button) findViewById(R.id.btn_print_text);
+
+        android.view.View back = findViewById(R.id.text_back);
+        if (back != null) {
+            back.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { finish(); }
+            });
+        }
 
         if (input != null) {
             input.requestFocus();

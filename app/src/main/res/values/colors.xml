@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#808080</color>
-    <color name="colorPrimaryDark">#333333</color>
-    <color name="colorAccent">#00574B</color>
+    <color name="colorPrimary">#5C6BC0</color>
+    <color name="colorPrimaryDark">#3949AB</color>
+    <color name="colorAccent">#FF7043</color>
+
+    <!-- Paleta infantil -->
+    <color name="kid_sky">#4FC3F7</color>
+    <color name="kid_sky_dark">#0288D1</color>
+    <color name="kid_grass">#66BB6A</color>
+    <color name="kid_grass_dark">#388E3C</color>
+    <color name="kid_sun">#FFCA28</color>
+    <color name="kid_sun_dark">#F9A825</color>
+    <color name="kid_berry">#EF5350</color>
+    <color name="kid_berry_dark">#C62828</color>
+    <color name="kid_grape">#AB47BC</color>
+    <color name="kid_grape_dark">#7B1FA2</color>
+    <color name="kid_orange">#FF8A65</color>
+    <color name="kid_orange_dark">#E64A19</color>
+    <color name="kid_cream">#FFF8E1</color>
+    <color name="kid_bg">#E3F2FD</color>
+    <color name="kid_ink">#37474F</color>
+    <color name="kid_white">#FFFFFF</color>
+    <color name="kid_grey">#B0BEC5</color>
 </resources>
