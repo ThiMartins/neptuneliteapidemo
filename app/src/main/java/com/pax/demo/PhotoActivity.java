@@ -664,13 +664,13 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         try {
             final MediaPlayer mp = MediaPlayer.create(this, R.raw.hohoho);
             if (mp == null) return;
-            mp.setVolume(0.4f, 0.4f);
+            mp.setVolume(0.2f, 0.2f);
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override public void onCompletion(MediaPlayer m) { try { m.release(); } catch (Throwable ignored) {} }
             });
             mp.start();
             // só o "ho ho ho": 1,3s com fade-out nos últimos ~400ms
-            final float baseVol = 0.4f;
+            final float baseVol = 0.2f;
             final int total = 1300, fadeStart = 900;
             for (int t = fadeStart; t <= total; t += 60) {
                 final float v = baseVol * Math.max(0f, 1f - (t - fadeStart) / (float) (total - fadeStart));
@@ -717,10 +717,11 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         float[][] corners = {{m, m}, {w - m, m}, {m, h - m}, {w - m, h - m}};
         for (int i = 0; i < 4; i++) {
             float cx = corners[i][0], cy = corners[i][1];
+            if (i >= 2) continue;  // figurinhas só nos cantos de cima (embaixo fica o texto/carimbo)
             switch (type) {
-                case DECOR_XMAS:  if (i == 0 || i == 3) drawTree(c, cx, cy, cs, p); else drawStar(c, cx, cy, cs, p); break;
-                case DECOR_HEART: if (i < 2) drawHeart(c, cx, cy, cs, p); break;  // só em cima
-                case DECOR_STAR:  if (i < 2) drawStar(c, cx, cy, cs, p); break;   // só em cima
+                case DECOR_XMAS:  if (i == 0) drawTree(c, cx, cy, cs, p); else drawStar(c, cx, cy, cs, p); break;
+                case DECOR_HEART: drawHeart(c, cx, cy, cs, p); break;
+                case DECOR_STAR:  drawStar(c, cx, cy, cs, p); break;
                 case DECOR_BIA:   drawStar(c, cx, cy, cs * 0.8f, p); break;
             }
         }
