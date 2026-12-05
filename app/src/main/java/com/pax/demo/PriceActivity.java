@@ -93,6 +93,7 @@ public class PriceActivity extends AppCompatActivity {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
+                    try { ScannerTester.getInstance(EScannerType.REAR).close(); } catch (Throwable ignored) {}
                     ScannerTester.getInstance(EScannerType.REAR).scan(scanHandler, 60000);
                 } catch (final Throwable t) {
                     scanning = false;
@@ -111,6 +112,10 @@ public class PriceActivity extends AppCompatActivity {
 
     private void onCodeRead(String code) {
         scanning = false;
+        // libera o leitor para a próxima leitura ficar limpa
+        new Thread(new Runnable() {
+            @Override public void run() { try { ScannerTester.getInstance(EScannerType.REAR).close(); } catch (Throwable ignored) {} }
+        }, "ScanClose").start();
         beepSupermarket();
         int price;
         if (PRICES.containsKey(code)) {

@@ -114,10 +114,11 @@ public class DrawActivity extends AppCompatActivity {
         holdScheduled = false;
     }
 
-    /** Monta a prévia (como vai sair: tons de cinza, largura da impressora). */
+    /** Monta a prévia (como vai sair: tons de cinza, largura da impressora, cortada até o traço). */
     private void showPreview() {
-        Bitmap src = draw.exportBitmap();
-        if (src == null) return;
+        Bitmap full = draw.exportBitmap();
+        if (full == null) return;
+        Bitmap src = cropToContent(full);   // corta o branco (não gasta papel à toa)
         int tw = 384;
         int th = Math.max(1, (int) ((long) src.getHeight() * tw / src.getWidth()));
         if (th > 800) th = 800;
@@ -141,6 +142,29 @@ public class DrawActivity extends AppCompatActivity {
     private void hidePreview() {
         groupPreview.setVisibility(View.GONE);
         groupDraw.setVisibility(View.VISIBLE);
+    }
+
+    /** Corta verticalmente o desenho até onde há traço (remove o branco em cima/embaixo). */
+    private Bitmap cropToContent(Bitmap src) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        int minY = -1, maxY = -1;
+        for (int y = 0; y < h; y++) {
+            boolean ink = false;
+            int row = y * w;
+            for (int x = 0; x < w; x++) {
+                if ((px[row + x] & 0x00FFFFFF) != 0x00FFFFFF) { ink = true; break; }
+            }
+            if (ink) { if (minY < 0) minY = y; maxY = y; }
+        }
+        if (minY < 0) return src;  // nada desenhado
+        int margin = Math.max(8, h / 60);
+        int top = Math.max(0, minY - margin);
+        int bottom = Math.min(h - 1, maxY + margin);
+        int nh = bottom - top + 1;
+        if (nh >= h) return src;
+        return Bitmap.createBitmap(src, 0, top, w, nh);
     }
 
     private void doPrint() {
