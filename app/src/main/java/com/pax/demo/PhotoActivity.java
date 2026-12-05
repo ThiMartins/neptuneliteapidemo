@@ -15,7 +15,9 @@ import android.hardware.Camera;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
+import android.media.MediaScannerConnection;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.support.v4.app.ActivityCompat;
@@ -32,8 +34,12 @@ import android.widget.Toast;
 import com.pax.dal.IPrinter;
 import com.pax.neptunelite.api.NeptuneLiteUser;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -175,10 +181,13 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     @Override
     protected void onResume() {
         super.onResume();
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                != PackageManager.PERMISSION_GRANTED) {
+        boolean cam = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED;
+        boolean wr = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
+        if (!cam || !wr) {
             ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+                    new String[]{Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_CAMERA);
         } else if (groupReview.getVisibility() != View.VISIBLE) {
             openCameraIfReady();
         }
@@ -502,6 +511,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                         drawDecor(new Canvas(print), print.getWidth(), print.getHeight(), decorNow, true);
                     }
                     real = photo;
+                    saveToDcim(real);
                 } catch (Throwable ignored) {}
                 final Bitmap fReal = real, fPrint = print;
                 ui.post(new Runnable() {
@@ -629,6 +639,29 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
     private void recycle(Bitmap b) {
         if (b != null && !b.isRecycled()) { try { b.recycle(); } catch (Exception ignored) {} }
+    }
+
+    /** Salva a foto (já com a decoração) em DCIM/LojaDaBia e registra na galeria. */
+    private void saveToDcim(Bitmap bmp) {
+        if (bmp == null) return;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "LojaDaBia");
+            if (!dir.exists()) dir.mkdirs();
+            final File f = new File(dir, "FOTO_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg");
+            FileOutputStream fos = new FileOutputStream(f);
+            bmp.compress(Bitmap.CompressFormat.JPEG, 95, fos);
+            fos.flush();
+            fos.close();
+            MediaScannerConnection.scanFile(getApplicationContext(),
+                    new String[]{f.getAbsolutePath()}, new String[]{"image/jpeg"}, null);
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    Toast.makeText(PhotoActivity.this, "Salvo em DCIM/LojaDaBia", Toast.LENGTH_SHORT).show();
+                }
+            });
+        } catch (Throwable ignored) {}
     }
 
     /** Som de Papai Noel "ho ho ho" sintetizado (três grunhidos graves descendentes). */
