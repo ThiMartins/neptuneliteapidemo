@@ -664,13 +664,13 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         try {
             final MediaPlayer mp = MediaPlayer.create(this, R.raw.hohoho);
             if (mp == null) return;
-            mp.setVolume(0.55f, 0.55f);
+            mp.setVolume(0.4f, 0.4f);
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override public void onCompletion(MediaPlayer m) { try { m.release(); } catch (Throwable ignored) {} }
             });
             mp.start();
             // só o "ho ho ho": 1,3s com fade-out nos últimos ~400ms
-            final float baseVol = 0.55f;
+            final float baseVol = 0.4f;
             final int total = 1300, fadeStart = 900;
             for (int t = fadeStart; t <= total; t += 60) {
                 final float v = baseVol * Math.max(0f, 1f - (t - fadeStart) / (float) (total - fadeStart));
