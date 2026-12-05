@@ -106,7 +106,7 @@ public class CalcActivity extends AppCompatActivity {
         try {
             final MediaPlayer mp = MediaPlayer.create(this, R.raw.kaching);
             if (mp == null) return;
-            mp.setVolume(0.6f, 0.6f);
+            mp.setVolume(0.55f, 0.55f);
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override public void onCompletion(MediaPlayer m) { m.release(); }
             });

@@ -64,7 +64,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     // Preview
     private View groupPreview, groupReview;
     private SurfaceView surfaceView;
-    private ImageView thermalOverlay, decorOverlay;
+    private ImageView thermalOverlay;
     private TextView tempView, countdownView;
     private ImageButton shootButton, flipButton, flashButton, thermalButton, timerButton;
     private ImageButton[] decorButtons;
@@ -77,13 +77,14 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     private boolean previewRunning;
     private boolean flashOn;
     private boolean thermalOn;
-    private int decor = DECOR_XMAS;        // Natal é o padrão
+    private int decor = DECOR_BIA;         // carimbo da Bia é o padrão
     private volatile boolean busy;
     private volatile boolean processingFrame;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Runnable countdownRunnable;
 
+    private Bitmap baseBitmap;   // foto limpa (sem enfeite), para reaplicar o enfeite na revisão
     private Bitmap realBitmap;
     private Bitmap printBitmap;
 
@@ -96,7 +97,6 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         groupReview = findViewById(R.id.group_review);
         surfaceView = (SurfaceView) findViewById(R.id.photo_preview);
         thermalOverlay = (ImageView) findViewById(R.id.photo_thermal_overlay);
-        decorOverlay = (ImageView) findViewById(R.id.photo_decor_overlay);
         tempView = (TextView) findViewById(R.id.photo_temp);
         countdownView = (TextView) findViewById(R.id.photo_countdown);
         shootButton = (ImageButton) findViewById(R.id.photo_shoot);
@@ -156,7 +156,8 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     private void selectDecor(int d) {
         decor = d;
         updateDecorButtons();
-        renderDecorOverlay();
+        if (d == DECOR_XMAS) playHoHoHo();
+        applyDecor();
     }
 
     private void updateDecorButtons() {
@@ -168,17 +169,22 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         }
     }
 
-    private void renderDecorOverlay() {
-        if (decorOverlay == null) return;
-        final int w = decorOverlay.getWidth(), h = decorOverlay.getHeight();
-        if (w == 0 || h == 0) {
-            decorOverlay.post(new Runnable() { @Override public void run() { renderDecorOverlay(); } });
-            return;
+    /** Reconstrói a foto exibida e a de impressão a partir da base limpa + enfeite escolhido. */
+    private void applyDecor() {
+        if (baseBitmap == null) return;
+        recycle(realBitmap);
+        recycle(printBitmap);
+        int w = baseBitmap.getWidth(), h = baseBitmap.getHeight();
+        Bitmap real = baseBitmap.copy(Bitmap.Config.ARGB_8888, true);
+        Bitmap print = toMonochrome(baseBitmap);
+        if (decor != DECOR_NONE) {
+            drawDecor(new Canvas(real), w, h, decor, false);
+            drawDecor(new Canvas(print), w, h, decor, true);
         }
-        if (decor == DECOR_NONE) { decorOverlay.setImageDrawable(null); return; }
-        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        drawDecor(new android.graphics.Canvas(b), w, h, decor, false);
-        decorOverlay.setImageBitmap(b);
+        realBitmap = real;
+        printBitmap = print;
+        imgReal.setImageBitmap(realBitmap);
+        imgPrint.setImageBitmap(printBitmap);
     }
 
     @Override
@@ -226,17 +232,17 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         groupPreview.setVisibility(View.VISIBLE);
         recycle(realBitmap); realBitmap = null;
         recycle(printBitmap); printBitmap = null;
+        recycle(baseBitmap); baseBitmap = null;
         imgReal.setImageBitmap(null);
         imgPrint.setImageBitmap(null);
         openCameraIfReady();
         try { if (camera != null && !previewRunning) { camera.startPreview(); previewRunning = true; } } catch (Exception ignored) {}
-        renderDecorOverlay();
     }
 
     private void showReview() {
         releaseCamera();
-        imgReal.setImageBitmap(realBitmap);
-        imgPrint.setImageBitmap(printBitmap);
+        updateDecorButtons();
+        applyDecor();
         groupPreview.setVisibility(View.GONE);
         groupReview.setVisibility(View.VISIBLE);
     }
@@ -258,7 +264,6 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             if (thermalOn) camera.setPreviewCallback(thermalCallback);
             updateFlashButton();
             updateThermalButton();
-            renderDecorOverlay();
         } catch (Exception e) {
             Toast.makeText(this, getString(R.string.photo_camera_error) + " " + e.getMessage(),
                     Toast.LENGTH_LONG).show();
@@ -479,7 +484,6 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         if (busy || camera == null || !previewRunning) return;
         busy = true;
         shootButton.setEnabled(false);
-        if (decor == DECOR_XMAS) playHoHoHo();  // Natal: Papai Noel ao tirar a foto
         try {
             camera.takePicture(null, null, new Camera.PictureCallback() {
                 @Override public void onPictureTaken(byte[] data, Camera cam) { processPicture(data); }
@@ -493,41 +497,32 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
     private void processPicture(final byte[] jpeg) {
         final boolean thermal = thermalOn;
-        final int decorNow = decor;
         new Thread(new Runnable() {
             @Override public void run() {
-                Bitmap real = null, print = null;
+                Bitmap photo = null;
                 try {
                     Bitmap base = decodeAndScale(jpeg);
-                    Bitmap photo;
                     if (thermal) { photo = colorizeThermal(base); base.recycle(); }
                     else { photo = base; }
                     if (!photo.isMutable()) {
                         Bitmap m = photo.copy(Bitmap.Config.ARGB_8888, true);
                         photo.recycle(); photo = m;
                     }
-                    print = toMonochrome(photo);  // mono limpo (sem decoração)
-                    // desenha a decoração: colorida na foto, preta no que vai imprimir
-                    if (decorNow != DECOR_NONE) {
-                        drawDecor(new Canvas(photo), photo.getWidth(), photo.getHeight(), decorNow, false);
-                        drawDecor(new Canvas(print), print.getWidth(), print.getHeight(), decorNow, true);
-                    }
-                    real = photo;
-                    saveToDcim(real);
-                } catch (Throwable ignored) {}
-                final Bitmap fReal = real, fPrint = print;
+                    saveToDcim(photo, "FOTO");  // salva a foto LIMPA ao tirar
+                } catch (Throwable ignored) { photo = null; }
+                final Bitmap fBase = photo;
                 ui.post(new Runnable() {
                     @Override public void run() {
                         busy = false;
                         shootButton.setEnabled(true);
-                        if (fReal == null || fPrint == null) {
+                        if (fBase == null) {
                             Toast.makeText(PhotoActivity.this, R.string.photo_camera_error, Toast.LENGTH_SHORT).show();
                             showPreview();
                             return;
                         }
-                        recycle(realBitmap); recycle(printBitmap);
-                        realBitmap = fReal; printBitmap = fPrint;
-                        showReview();
+                        recycle(baseBitmap);
+                        baseBitmap = fBase;
+                        showReview();  // applyDecor monta real/print a partir da base
                     }
                 });
             }
@@ -604,8 +599,10 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         printButton.setEnabled(false);
         retakeButton.setEnabled(false);
         final Bitmap toPrint = printBitmap;
+        final Bitmap treated = realBitmap;
         new Thread(new Runnable() {
             @Override public void run() {
+                saveToDcim(treated, "FOTO_ENFEITE");  // salva a foto tratada ao imprimir
                 String error = null;
                 try {
                     IPrinter printer = NeptuneLiteUser.getInstance()
@@ -642,15 +639,15 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         if (b != null && !b.isRecycled()) { try { b.recycle(); } catch (Exception ignored) {} }
     }
 
-    /** Salva a foto (já com a decoração) em DCIM/LojaDaBia e registra na galeria. */
-    private void saveToDcim(Bitmap bmp) {
+    /** Salva uma foto em DCIM/LojaDaBia e registra na galeria. */
+    private void saveToDcim(Bitmap bmp, String prefix) {
         if (bmp == null) return;
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 != PackageManager.PERMISSION_GRANTED) return;
         try {
             File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "LojaDaBia");
             if (!dir.exists()) dir.mkdirs();
-            final File f = new File(dir, "FOTO_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg");
+            final File f = new File(dir, prefix + "_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()) + ".jpg");
             FileOutputStream fos = new FileOutputStream(f);
             bmp.compress(Bitmap.CompressFormat.JPEG, 95, fos);
             fos.flush();

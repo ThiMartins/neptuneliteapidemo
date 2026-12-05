@@ -75,18 +75,18 @@
         android:layout_marginBottom="10dp">
 
         <Button
-            android:id="@+id/btn_text"
+            android:id="@+id/btn_calc"
             android:layout_width="0dp"
             android:layout_height="110dp"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:text="@string/reader_text_pad_label"
+            android:text="@string/reader_calc_label"
             android:textColor="@color/kid_white"
             android:textAllCaps="false"
             android:textSize="15sp"
-            android:drawableTop="@drawable/ic_text"
+            android:drawableTop="@drawable/ic_calc"
             android:drawablePadding="4dp"
-            android:background="@drawable/btn_sky" />
+            android:background="@drawable/btn_grape" />
 
         <Button
             android:id="@+id/btn_photo"
@@ -103,17 +103,17 @@
             android:background="@drawable/btn_orange" />
 
         <Button
-            android:id="@+id/btn_calc"
+            android:id="@+id/btn_text"
             android:layout_width="0dp"
             android:layout_height="110dp"
             android:layout_weight="1"
-            android:text="@string/reader_calc_label"
+            android:text="@string/reader_text_pad_label"
             android:textColor="@color/kid_white"
             android:textAllCaps="false"
             android:textSize="15sp"
-            android:drawableTop="@drawable/ic_calc"
+            android:drawableTop="@drawable/ic_text"
             android:drawablePadding="4dp"
-            android:background="@drawable/btn_grape" />
+            android:background="@drawable/btn_sky" />
     </LinearLayout>
 
     <!-- Rodapé: som / imprimir -->
