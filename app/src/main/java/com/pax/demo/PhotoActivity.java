@@ -47,7 +47,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
     private static final int REQ_CAMERA = 101;
     private static final int PRINTER_DOTS = 384;   // largura imprimível da A930
-    private static final int MAX_PRINT_HEIGHT = 640;
+    private static final int MAX_PRINT_HEIGHT = 1000;
 
     // Decorações (figurinhas / molduras)
     static final int DECOR_NONE = 0, DECOR_XMAS = 1, DECOR_HEART = 2, DECOR_STAR = 3, DECOR_BIA = 4;
@@ -656,11 +656,11 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
                     }
                     AudioTrack tr = new AudioTrack(AudioManager.STREAM_MUSIC, sr,
                             AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                            buf.length * 2, AudioTrack.MODE_STREAM);
+                            buf.length * 2, AudioTrack.MODE_STATIC);
+                    tr.write(buf, 0, buf.length);
                     try { tr.setStereoVolume(1.0f, 1.0f); } catch (Throwable ignored) {}
                     tr.play();
-                    tr.write(buf, 0, buf.length);
-                    Thread.sleep((long) (total / (double) sr * 1000) + 100);
+                    Thread.sleep((long) (total / (double) sr * 1000) + 200);
                     try { tr.stop(); } catch (Throwable ignore) {}
                     try { tr.release(); } catch (Throwable ignore) {}
                 } catch (Throwable ignored) {}
@@ -739,8 +739,8 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     }
 
     private void drawStamp(Canvas c, int w, int h, int main) {
-        float r = w * 0.17f;
-        float cx = w - r - w * 0.08f, cy = h - r - w * 0.08f;
+        float r = w * 0.135f;
+        float cx = w - r - w * 0.07f, cy = h - r - w * 0.07f;
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
         bg.setColor(Color.WHITE);
         c.drawCircle(cx, cy, r, bg);

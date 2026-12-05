@@ -183,20 +183,21 @@ public class ReaderActivity extends AppCompatActivity {
     /** Chamado quando um cartão é lido (MAG/ICC/PICC). Mostra "Aprovado!", bipa e imprime um cupom. */
     private void onCardApproved() {
         long now = System.currentTimeMillis();
-        if (now - lastApprovedAt < 1500) return; // evita repetir em rajada
+        if (now - lastApprovedAt < 3000) return; // uma compra por vez
         lastApprovedAt = now;
-
-        if (beepEnabled) kaChing();
-        if (printEnabled) printReceipt();
-
-        showStatus(getString(R.string.status_approved), R.drawable.ic_happy, R.color.kid_grass_dark);
-        mainHandler.postDelayed(new Runnable() {
+        mainHandler.post(new Runnable() {
             @Override public void run() {
-                if (isAnyRunning()) {
-                    showStatus(getString(R.string.status_open), R.drawable.ic_happy, R.color.kid_grass_dark);
-                }
+                // pausa os leitores para a impressora não disputar o DAL
+                stopMag(); stopIcc(); stopPicc();
+                showStatus(getString(R.string.status_approved), R.drawable.ic_happy, R.color.kid_grass_dark);
+                if (beepEnabled) kaChing();
+                if (printEnabled) printReceipt();
+                // religa para a próxima compra
+                mainHandler.postDelayed(new Runnable() {
+                    @Override public void run() { if (!isAnyRunning()) startAll(); }
+                }, 3500);
             }
-        }, 2500);
+        });
     }
 
     /* =========================== MAG =========================== */
@@ -342,11 +343,11 @@ public class ReaderActivity extends AppCompatActivity {
                     idx = bell(buf, idx, sr, 1760.0, n2, 6);   // Lá (sustenta)
                     AudioTrack track = new AudioTrack(AudioManager.STREAM_MUSIC, sr,
                             AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                            buf.length * 2, AudioTrack.MODE_STREAM);
+                            buf.length * 2, AudioTrack.MODE_STATIC);
+                    track.write(buf, 0, buf.length);
                     try { track.setStereoVolume(1.0f, 1.0f); } catch (Throwable ignored) {}
                     track.play();
-                    track.write(buf, 0, buf.length);
-                    Thread.sleep((long) (buf.length / (double) sr * 1000) + 80);
+                    Thread.sleep((long) (buf.length / (double) sr * 1000) + 150);
                     try { track.stop(); } catch (Throwable ignore) {}
                     try { track.release(); } catch (Throwable ignore) {}
                 } catch (Exception e) { Log.e(TAG, "kaching: " + e.getMessage()); }
@@ -391,6 +392,8 @@ public class ReaderActivity extends AppCompatActivity {
     private void printReceipt() {
         new Thread(new Runnable() {
             @Override public void run() {
+                String err = null;
+                int ret = -999;
                 try {
                     IPrinter printer = NeptuneLiteUser.getInstance().getDal(getApplicationContext()).getPrinter();
                     printer.init();
@@ -402,10 +405,18 @@ public class ReaderActivity extends AppCompatActivity {
                     sb.append("   ").append(header).append("\n\n");
                     sb.append("   ").append(when).append("\n\n\n");
                     printer.printStr(sb.toString(), null);
-                    printer.start();
+                    ret = printer.start();
                 } catch (Throwable t) {
-                    Log.e(TAG, "print: " + t.getMessage());
+                    err = (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage());
+                    Log.e(TAG, "print: " + err, t);
                 }
+                final String fErr = err; final int fRet = ret;
+                mainHandler.post(new Runnable() {
+                    @Override public void run() {
+                        if (fErr != null) showStatus("Erro impr.: " + fErr, R.drawable.ic_store, R.color.kid_berry_dark);
+                        else if (fRet != 0 && fRet != -999) showStatus("Impr. retornou " + fRet, R.drawable.ic_store, R.color.kid_berry_dark);
+                    }
+                });
             }
         }, "Receipt").start();
     }
