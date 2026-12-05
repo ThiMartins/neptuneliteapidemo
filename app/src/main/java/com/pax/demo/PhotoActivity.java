@@ -67,7 +67,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     private ImageView thermalOverlay, decorOverlay;
     private TextView tempView, countdownView;
     private ImageButton shootButton, flipButton, flashButton, thermalButton, timerButton;
-    private Button[] decorButtons;
+    private ImageButton[] decorButtons;
     // Review
     private ImageView imgReal, imgPrint;
     private Button printButton, retakeButton;
@@ -137,12 +137,12 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             flipButton.setVisibility(View.GONE);
         }
 
-        decorButtons = new Button[] {
-                (Button) findViewById(R.id.decor_none),
-                (Button) findViewById(R.id.decor_xmas),
-                (Button) findViewById(R.id.decor_heart),
-                (Button) findViewById(R.id.decor_star),
-                (Button) findViewById(R.id.decor_bia)
+        decorButtons = new ImageButton[] {
+                (ImageButton) findViewById(R.id.decor_none),
+                (ImageButton) findViewById(R.id.decor_xmas),
+                (ImageButton) findViewById(R.id.decor_heart),
+                (ImageButton) findViewById(R.id.decor_star),
+                (ImageButton) findViewById(R.id.decor_bia)
         };
         for (int i = 0; i < decorButtons.length; i++) {
             final int d = i;
@@ -163,7 +163,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         if (decorButtons == null) return;
         for (int i = 0; i < decorButtons.length; i++) {
             if (decorButtons[i] != null) {
-                decorButtons[i].setBackgroundResource(i == decor ? R.drawable.btn_sun : R.drawable.btn_grape);
+                decorButtons[i].setColorFilter(i == decor ? 0xFFFFCA28 : 0xFFFFFFFF);
             }
         }
     }

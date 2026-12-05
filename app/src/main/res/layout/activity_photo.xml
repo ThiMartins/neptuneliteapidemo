@@ -83,11 +83,11 @@
             android:paddingLeft="4dp"
             android:paddingRight="4dp">
 
-            <Button android:id="@+id/decor_none" style="@style/PhotoDecor" android:text="@string/decor_none" />
-            <Button android:id="@+id/decor_xmas" style="@style/PhotoDecor" android:text="@string/decor_xmas" />
-            <Button android:id="@+id/decor_heart" style="@style/PhotoDecor" android:text="@string/decor_heart" />
-            <Button android:id="@+id/decor_star" style="@style/PhotoDecor" android:text="@string/decor_star" />
-            <Button android:id="@+id/decor_bia" style="@style/PhotoDecor" android:text="@string/decor_bia" />
+            <ImageButton android:id="@+id/decor_none" style="@style/IconCtrl" android:src="@drawable/ic_none" android:contentDescription="@string/decor_none" />
+            <ImageButton android:id="@+id/decor_xmas" style="@style/IconCtrl" android:src="@drawable/ic_tree" android:contentDescription="@string/decor_xmas" />
+            <ImageButton android:id="@+id/decor_heart" style="@style/IconCtrl" android:src="@drawable/ic_heart_d" android:contentDescription="@string/decor_heart" />
+            <ImageButton android:id="@+id/decor_star" style="@style/IconCtrl" android:src="@drawable/ic_star_d" android:contentDescription="@string/decor_star" />
+            <ImageButton android:id="@+id/decor_bia" style="@style/IconCtrl" android:src="@drawable/ic_stamp" android:contentDescription="@string/decor_bia" />
         </LinearLayout>
 
         <ImageButton
