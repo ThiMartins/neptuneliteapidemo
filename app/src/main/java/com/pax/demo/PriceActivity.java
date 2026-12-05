@@ -87,14 +87,24 @@ public class PriceActivity extends AppCompatActivity {
         extensoView.setVisibility(View.GONE);
         againButton.setVisibility(View.GONE);
         hintView.setVisibility(View.VISIBLE);
-        try {
-            ScannerTester.getInstance(EScannerType.REAR).scan(scanHandler, 60000);
-        } catch (Throwable t) {
-            scanning = false;
-            hintView.setVisibility(View.GONE);
-            againButton.setVisibility(View.VISIBLE);
-            Toast.makeText(this, "Não foi possível abrir a câmera: " + t.getMessage(), Toast.LENGTH_LONG).show();
-        }
+        // leitor em thread de fundo para NÃO travar a tela
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    ScannerTester.getInstance(EScannerType.REAR).scan(scanHandler, 60000);
+                } catch (final Throwable t) {
+                    scanning = false;
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            hintView.setVisibility(View.GONE);
+                            againButton.setVisibility(View.VISIBLE);
+                            Toast.makeText(PriceActivity.this,
+                                    "Não foi possível abrir a câmera: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+            }
+        }, "Scan").start();
     }
 
     private void onCodeRead(String code) {

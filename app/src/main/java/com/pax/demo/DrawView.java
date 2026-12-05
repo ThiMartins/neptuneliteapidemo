@@ -33,7 +33,7 @@ public class DrawView extends View {
 
     private void applyStroke() {
         stroke.setColor(eraser ? Color.WHITE : penColor);
-        stroke.setStrokeWidth(eraser ? penWidth * 3f : penWidth);
+        stroke.setStrokeWidth(eraser ? Math.max(48f, penWidth * 4f) : penWidth);
     }
 
     public void setColor(int col) { eraser = false; penColor = col; applyStroke(); }
