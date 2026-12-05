@@ -728,15 +728,16 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
 
         // texto / carimbo
         if (type == DECOR_XMAS) {
-            drawLabel(c, w, h, new String[]{getString(R.string.photo_xmas_line1), getString(R.string.photo_xmas_line2)}, main);
+            drawLabel(c, w, h, new String[]{getString(R.string.photo_xmas_line1)}, main, true);   // Feliz Natal em cima
+            drawLabel(c, w, h, new String[]{getString(R.string.decor_signature)}, main, false);   // "Foto da Bia" embaixo
         } else if (type == DECOR_BIA) {
             drawStamp(c, w, h, main);
         } else {
-            drawLabel(c, w, h, new String[]{getString(R.string.decor_signature)}, main);  // "Foto da Bia"
+            drawLabel(c, w, h, new String[]{getString(R.string.decor_signature)}, main, false);  // "Foto da Bia"
         }
     }
 
-    private void drawLabel(Canvas c, int w, int h, String[] lines, int main) {
+    private void drawLabel(Canvas c, int w, int h, String[] lines, int main, boolean top) {
         Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
         tp.setTypeface(Typeface.DEFAULT_BOLD);
         float ts = w * 0.065f;
@@ -744,7 +745,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         tp.setTextAlign(Paint.Align.CENTER);
         float pad = ts * 0.5f;
         float totalH = lines.length * ts * 1.25f + pad * 2;
-        float cy = h - totalH - w * 0.04f;
+        float cy = top ? (w * 0.05f) : (h - totalH - w * 0.04f);
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
         bg.setColor(Color.WHITE);
         float bw = w * 0.80f;
