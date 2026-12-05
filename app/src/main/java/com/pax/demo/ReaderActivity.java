@@ -3,6 +3,7 @@ package com.pax.demo;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioTrack;
+import android.media.MediaPlayer;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.os.Bundle;
@@ -44,6 +45,7 @@ public class ReaderActivity extends AppCompatActivity {
     private TextView tvTitle, tvStatus, tvResult;
     private ScrollView scrollView;
     private ImageView imgMascot;
+    private View statusCard;
     private Button btnStart, btnDal, btnCalc, btnText, btnPhoto;
     private CheckBox cbBeep, cbPrint;
 
@@ -86,9 +88,8 @@ public class ReaderActivity extends AppCompatActivity {
 
         tvTitle  = (TextView) findViewById(R.id.tv_title);
         tvStatus = (TextView) findViewById(R.id.tv_status);
-        tvResult = (TextView) findViewById(R.id.tv_result);
-        scrollView = (ScrollView) findViewById(R.id.scroll_container);
         imgMascot = (ImageView) findViewById(R.id.img_mascot);
+        statusCard = findViewById(R.id.status_card);
         btnStart = (Button) findViewById(R.id.btn_start);
         btnDal   = (Button) findViewById(R.id.btn_open_dal);
         btnCalc  = (Button) findViewById(R.id.btn_calc);
@@ -214,14 +215,31 @@ public class ReaderActivity extends AppCompatActivity {
                 appendLine(">>> CARTAO APROVADO <<<");
                 showStatus(getString(R.string.status_approved), R.drawable.ic_happy, R.color.kid_grass_dark);
                 if (beepEnabled) kaChing();
-                if (printEnabled) {
-                    printReceipt();
-                } else {
-                    printing = false;
-                    scheduleStatusRevert();
-                }
+                blinkThenPrint();
             }
         });
+    }
+
+    /** Pisca o contorno do card da lojinha e então imprime o cupom. */
+    private void blinkThenPrint() {
+        blinkStep(0, 6);
+    }
+
+    private void blinkStep(final int i, final int total) {
+        if (statusCard == null || i >= total) {
+            if (statusCard != null) statusCard.setBackgroundResource(R.drawable.card_cream);
+            if (printEnabled) {
+                printReceipt();
+            } else {
+                printing = false;
+                scheduleStatusRevert();
+            }
+            return;
+        }
+        statusCard.setBackgroundResource((i % 2 == 0) ? R.drawable.card_cream_hl : R.drawable.card_cream);
+        mainHandler.postDelayed(new Runnable() {
+            @Override public void run() { blinkStep(i + 1, total); }
+        }, 140);
     }
 
     private void scheduleStatusRevert() {
@@ -366,43 +384,17 @@ public class ReaderActivity extends AppCompatActivity {
         }, "Beep").start();
     }
 
-    /** Som de caixa registradora "ka-ching": dois sininhos ascendentes com decaimento. */
+    /** Som de caixa registradora "ka-ching" (arquivo em res/raw). */
     private void kaChing() {
-        new Thread(new Runnable() {
-            @Override public void run() {
-                try {
-                    int sr = 22050;
-                    int n1 = (int) (0.12 * sr);
-                    int gap = (int) (0.04 * sr);
-                    int n2 = (int) (0.45 * sr);
-                    short[] buf = new short[n1 + gap + n2];
-                    int idx = 0;
-                    idx = bell(buf, idx, sr, 1318.5, n1, 10); // Mi
-                    for (int i = 0; i < gap; i++) buf[idx++] = 0;
-                    idx = bell(buf, idx, sr, 1760.0, n2, 6);   // Lá (sustenta)
-                    AudioTrack track = new AudioTrack(AudioManager.STREAM_MUSIC, sr,
-                            AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                            buf.length * 2, AudioTrack.MODE_STATIC);
-                    track.write(buf, 0, buf.length);
-                    try { track.setStereoVolume(0.45f, 0.45f); } catch (Throwable ignored) {}
-                    track.play();
-                    Thread.sleep((long) (buf.length / (double) sr * 1000) + 150);
-                    try { track.stop(); } catch (Throwable ignore) {}
-                    try { track.release(); } catch (Throwable ignore) {}
-                } catch (Exception e) { Log.e(TAG, "kaching: " + e.getMessage()); }
-            }
-        }, "KaChing").start();
-    }
-
-    /** Escreve um sininho (tom + 2º harmônico) com decaimento exponencial; devolve o novo índice. */
-    private int bell(short[] buf, int idx, int sr, double freq, int len, double decay) {
-        for (int i = 0; i < len && idx < buf.length; i++) {
-            double t = i / (double) sr;
-            double env = Math.exp(-decay * t);
-            double s = 0.7 * Math.sin(2 * Math.PI * freq * t) + 0.3 * Math.sin(2 * Math.PI * 2 * freq * t);
-            buf[idx++] = (short) (s * env * Short.MAX_VALUE * 0.95);
-        }
-        return idx;
+        try {
+            final MediaPlayer mp = MediaPlayer.create(this, R.raw.kaching);
+            if (mp == null) return;
+            mp.setVolume(0.55f, 0.55f);
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override public void onCompletion(MediaPlayer m) { m.release(); }
+            });
+            mp.start();
+        } catch (Throwable t) { Log.e(TAG, "kaching: " + t.getMessage()); }
     }
 
     private void playTone(int freqHz, int durationMs) throws InterruptedException {

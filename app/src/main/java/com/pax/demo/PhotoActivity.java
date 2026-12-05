@@ -16,6 +16,7 @@ import android.hardware.Camera;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
+import android.media.MediaPlayer;
 import android.media.MediaScannerConnection;
 import android.os.Bundle;
 import android.os.Environment;
@@ -656,49 +657,20 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             fos.close();
             MediaScannerConnection.scanFile(getApplicationContext(),
                     new String[]{f.getAbsolutePath()}, new String[]{"image/jpeg"}, null);
-            ui.post(new Runnable() {
-                @Override public void run() {
-                    Toast.makeText(PhotoActivity.this, "Salvo em DCIM/LojaDaBia", Toast.LENGTH_SHORT).show();
-                }
-            });
         } catch (Throwable ignored) {}
     }
 
     /** Som de Papai Noel "ho ho ho" sintetizado (três grunhidos graves descendentes). */
     private void playHoHoHo() {
-        new Thread(new Runnable() {
-            @Override public void run() {
-                try {
-                    int sr = 16000;
-                    int burst = (int) (0.30 * sr);
-                    int gap = (int) (0.12 * sr);
-                    int total = (burst + gap) * 3;
-                    short[] buf = new short[total];
-                    int idx = 0;
-                    for (int h = 0; h < 3; h++) {
-                        double f0 = 190, f1 = 115; // pitch desce em cada "ho"
-                        for (int i = 0; i < burst; i++) {
-                            double t = i / (double) burst;
-                            double f = f0 + (f1 - f0) * t;
-                            double env = Math.sin(Math.PI * t); // fade suave
-                            double ph = 2 * Math.PI * f * (i / (double) sr);
-                            double s = 0.7 * Math.sin(ph) + 0.3 * Math.sin(2 * ph);
-                            buf[idx++] = (short) (s * env * Short.MAX_VALUE * 0.95);
-                        }
-                        for (int i = 0; i < gap && idx < total; i++) buf[idx++] = 0;
-                    }
-                    AudioTrack tr = new AudioTrack(AudioManager.STREAM_MUSIC, sr,
-                            AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                            buf.length * 2, AudioTrack.MODE_STATIC);
-                    tr.write(buf, 0, buf.length);
-                    try { tr.setStereoVolume(0.9f, 0.9f); } catch (Throwable ignored) {}
-                    tr.play();
-                    Thread.sleep((long) (total / (double) sr * 1000) + 200);
-                    try { tr.stop(); } catch (Throwable ignore) {}
-                    try { tr.release(); } catch (Throwable ignore) {}
-                } catch (Throwable ignored) {}
-            }
-        }, "HoHoHo").start();
+        try {
+            final MediaPlayer mp = MediaPlayer.create(this, R.raw.hohoho);
+            if (mp == null) return;
+            mp.setVolume(0.95f, 0.95f);
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override public void onCompletion(MediaPlayer m) { m.release(); }
+            });
+            mp.start();
+        } catch (Throwable ignored) {}
     }
 
     /* =========================== Decorações =========================== */
