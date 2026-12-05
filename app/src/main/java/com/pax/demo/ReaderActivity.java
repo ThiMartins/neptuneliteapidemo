@@ -1,5 +1,6 @@
 package com.pax.demo;
 
+import android.content.Context;
 import android.content.Intent;
 import android.media.AudioTrack;
 import android.media.AudioFormat;
@@ -14,6 +15,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.pax.dal.IPrinter;
@@ -39,7 +41,8 @@ public class ReaderActivity extends AppCompatActivity {
     private static final String TAG = "Loja";
 
     // UI
-    private TextView tvTitle, tvStatus;
+    private TextView tvTitle, tvStatus, tvResult;
+    private ScrollView scrollView;
     private ImageView imgMascot;
     private Button btnStart, btnDal, btnCalc, btnText, btnPhoto;
     private CheckBox cbBeep, cbPrint;
@@ -63,6 +66,7 @@ public class ReaderActivity extends AppCompatActivity {
             if (msg == null || msg.obj == null) return;
             if (!piccFirstLineSeen) {
                 piccFirstLineSeen = true;
+                appendLine("PICC: aproximacao detectada");
                 onCardApproved();
             }
         }
@@ -82,6 +86,8 @@ public class ReaderActivity extends AppCompatActivity {
 
         tvTitle  = (TextView) findViewById(R.id.tv_title);
         tvStatus = (TextView) findViewById(R.id.tv_status);
+        tvResult = (TextView) findViewById(R.id.tv_result);
+        scrollView = (ScrollView) findViewById(R.id.scroll_container);
         imgMascot = (ImageView) findViewById(R.id.img_mascot);
         btnStart = (Button) findViewById(R.id.btn_start);
         btnDal   = (Button) findViewById(R.id.btn_open_dal);
@@ -135,8 +141,8 @@ public class ReaderActivity extends AppCompatActivity {
 
     /* =========================== Estado geral =========================== */
     private boolean isAnyRunning() { return runningMag || runningIcc || runningPicc; }
-    private void startAll() { startMag(); startIcc(); startPicc(); applyButtonsState(); }
-    private void stopAll()  { stopMag(); stopIcc(); stopPicc(); applyButtonsState(); }
+    private void startAll() { appendLine("== Abrindo loja =="); startMag(); startIcc(); startPicc(); applyButtonsState(); }
+    private void stopAll()  { stopMag(); stopIcc(); stopPicc(); applyButtonsState(); appendLine("== Loja fechada =="); }
 
     private void safeOpenDal() {
         stopAll();
@@ -181,6 +187,22 @@ public class ReaderActivity extends AppCompatActivity {
         });
     }
 
+    private void appendLine(final String line) {
+        Log.d(TAG, line);
+        mainHandler.post(new Runnable() {
+            @Override public void run() {
+                if (tvResult == null) return;
+                CharSequence prev = tvResult.getText();
+                String s = (prev == null || prev.length() == 0) ? line : prev + "\n" + line;
+                if (s.length() > 4000) s = s.substring(s.length() - 4000);
+                tvResult.setText(s);
+                if (scrollView != null) scrollView.post(new Runnable() {
+                    @Override public void run() { scrollView.fullScroll(View.FOCUS_DOWN); }
+                });
+            }
+        });
+    }
+
     /** Chamado quando um cartão é lido (MAG/ICC/PICC). Mostra "Aprovado!", bipa e imprime um cupom. */
     private void onCardApproved() {
         long now = System.currentTimeMillis();
@@ -189,6 +211,7 @@ public class ReaderActivity extends AppCompatActivity {
         printing = true;  // leitores param de tocar no DAL enquanto imprime
         mainHandler.post(new Runnable() {
             @Override public void run() {
+                appendLine(">>> CARTAO APROVADO <<<");
                 showStatus(getString(R.string.status_approved), R.drawable.ic_happy, R.color.kid_grass_dark);
                 if (beepEnabled) kaChing();
                 if (printEnabled) {
@@ -215,7 +238,8 @@ public class ReaderActivity extends AppCompatActivity {
         try {
             MagTester.getInstance().open();
             MagTester.getInstance().reset();
-        } catch (Exception e) { Log.e(TAG, "MAG open: " + e.getMessage()); return; }
+            appendLine("MAG pronto");
+        } catch (Exception e) { appendLine("MAG ERRO open: " + e.getMessage()); return; }
         runningMag = true;
         thMag = new Thread(new Runnable() {
             @Override public void run() {
@@ -223,13 +247,14 @@ public class ReaderActivity extends AppCompatActivity {
                     try {
                         if (printing) { Thread.sleep(120); continue; }
                         if (MagTester.getInstance().isSwiped()) {
+                            appendLine("MAG: cartao passado");
                             try { MagTester.getInstance().read(); } catch (Exception ignored) {}
                             MagTester.getInstance().reset();
                             onCardApproved();
                         }
                         Thread.sleep(100);
                     } catch (Exception ex) {
-                        Log.e(TAG, "MAG: " + ex.getMessage());
+                        appendLine("MAG falha: " + ex.getMessage());
                         try { Thread.sleep(300); } catch (InterruptedException ignored) {}
                     }
                 }
@@ -249,6 +274,7 @@ public class ReaderActivity extends AppCompatActivity {
     private void startIcc() {
         if (runningIcc) return;
         runningIcc = true;
+        appendLine("ICC pronto");
         thIcc = new Thread(new Runnable() {
             @Override public void run() {
                 boolean sessionActive = false;
@@ -258,6 +284,7 @@ public class ReaderActivity extends AppCompatActivity {
                         boolean present = IccTester.getInstance().detect((byte)0);
                         if (present && !sessionActive) {
                             sessionActive = true;
+                            appendLine("ICC: chip detectado");
                             try { IccTester.getInstance().init((byte)0); } catch (Exception ignored) {}
                             try { IccTester.getInstance().close((byte)0); } catch (Exception ignored) {}
                             onCardApproved();
@@ -266,7 +293,7 @@ public class ReaderActivity extends AppCompatActivity {
                         }
                         Thread.sleep(200);
                     } catch (Exception ex) {
-                        Log.e(TAG, "ICC: " + ex.getMessage());
+                        appendLine("ICC falha: " + ex.getMessage());
                         try { Thread.sleep(400); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); break; }
                     }
                 }
@@ -298,8 +325,8 @@ public class ReaderActivity extends AppCompatActivity {
     private void startPicc() {
         if (runningPicc) return;
         piccFirstLineSeen = false;
-        try { PiccTester.getInstance(PICC_TYPE).open(); } catch (Exception e) {
-            Log.e(TAG, "PICC open: " + e.getMessage());
+        try { PiccTester.getInstance(PICC_TYPE).open(); appendLine("PICC pronto"); } catch (Exception e) {
+            appendLine("PICC ERRO open: " + e.getMessage());
             return;
         }
         runningPicc = true;
@@ -313,7 +340,7 @@ public class ReaderActivity extends AppCompatActivity {
                         piccFirstLineSeen = false;
                         Thread.sleep(1000);
                     } catch (Exception ex) {
-                        Log.e(TAG, "PICC: " + ex.getMessage());
+                        appendLine("PICC falha: " + ex.getMessage());
                         try { Thread.sleep(300); } catch (InterruptedException ignored) {}
                     }
                 }

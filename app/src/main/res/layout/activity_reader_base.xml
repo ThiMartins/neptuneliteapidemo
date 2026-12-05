@@ -142,6 +142,24 @@
             android:checked="true" />
     </LinearLayout>
 
+    <!-- Log de diagnóstico -->
+    <ScrollView
+        android:id="@+id/scroll_container"
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:layout_marginTop="8dp"
+        android:background="@color/kid_white"
+        android:padding="6dp">
+
+        <TextView
+            android:id="@+id/tv_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/kid_ink"
+            android:textSize="12sp"
+            android:fontFamily="monospace" />
+    </ScrollView>
+
     <!-- DAL oculto (acesso por toque longo no título) -->
     <Button
         android:id="@+id/btn_open_dal"
