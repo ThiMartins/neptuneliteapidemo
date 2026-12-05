@@ -740,15 +740,20 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     private void drawLabel(Canvas c, int w, int h, String[] lines, int main, boolean top) {
         Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
         tp.setTypeface(Typeface.DEFAULT_BOLD);
-        float ts = w * 0.065f;
+        float ts = top ? w * 0.05f : w * 0.065f;   // topo: menor, cabe entre os cantos
         tp.setTextSize(ts);
         tp.setTextAlign(Paint.Align.CENTER);
         float pad = ts * 0.5f;
         float totalH = lines.length * ts * 1.25f + pad * 2;
-        float cy = top ? (w * 0.05f) : (h - totalH - w * 0.04f);
+        float maxLineW = 0;
+        for (String ln : lines) maxLineW = Math.max(maxLineW, tp.measureText(ln));
+        // caixa do tamanho do texto no topo; larga embaixo
+        float bw = top ? Math.min(w * 0.60f, maxLineW + ts * 1.4f) : w * 0.80f;
+        // topo: centralizado na mesma altura das figurinhas dos cantos
+        float cornerRow = Math.max(4f, w * 0.028f) + (w * 0.085f) * 1.3f;
+        float cy = top ? (cornerRow - totalH / 2f) : (h - totalH - w * 0.04f);
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
         bg.setColor(Color.WHITE);
-        float bw = w * 0.80f;
         RectF rr = new RectF((w - bw) / 2, cy, (w + bw) / 2, cy + totalH);
         c.drawRoundRect(rr, ts * 0.4f, ts * 0.4f, bg);
         Paint ob = new Paint(Paint.ANTI_ALIAS_FLAG);
