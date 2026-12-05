@@ -51,6 +51,7 @@ public class ReaderActivity extends AppCompatActivity {
     // Infra
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private long lastApprovedAt = 0L;
+    private volatile boolean printing = false;  // leitores pausam o DAL enquanto imprime
 
     // PICC flags
     private volatile boolean piccFirstLineSeen = false;
@@ -120,7 +121,7 @@ public class ReaderActivity extends AppCompatActivity {
             @Override public boolean onLongClick(View v) { safeOpenDal(); return true; }
         });
 
-        startAll();
+        applyButtonsState();   // começa com a loja fechada
     }
 
     @Override protected void onPause() { super.onPause(); stopAll(); }
@@ -183,21 +184,29 @@ public class ReaderActivity extends AppCompatActivity {
     /** Chamado quando um cartão é lido (MAG/ICC/PICC). Mostra "Aprovado!", bipa e imprime um cupom. */
     private void onCardApproved() {
         long now = System.currentTimeMillis();
-        if (now - lastApprovedAt < 3000) return; // uma compra por vez
+        if (printing || now - lastApprovedAt < 2500) return; // uma compra por vez
         lastApprovedAt = now;
+        printing = true;  // leitores param de tocar no DAL enquanto imprime
         mainHandler.post(new Runnable() {
             @Override public void run() {
-                // pausa os leitores para a impressora não disputar o DAL
-                stopMag(); stopIcc(); stopPicc();
                 showStatus(getString(R.string.status_approved), R.drawable.ic_happy, R.color.kid_grass_dark);
                 if (beepEnabled) kaChing();
-                if (printEnabled) printReceipt();
-                // religa para a próxima compra
-                mainHandler.postDelayed(new Runnable() {
-                    @Override public void run() { if (!isAnyRunning()) startAll(); }
-                }, 3500);
+                if (printEnabled) {
+                    printReceipt();
+                } else {
+                    printing = false;
+                    scheduleStatusRevert();
+                }
             }
         });
+    }
+
+    private void scheduleStatusRevert() {
+        mainHandler.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (isAnyRunning()) showStatus(getString(R.string.status_open), R.drawable.ic_happy, R.color.kid_grass_dark);
+            }
+        }, 1800);
     }
 
     /* =========================== MAG =========================== */
@@ -212,6 +221,7 @@ public class ReaderActivity extends AppCompatActivity {
             @Override public void run() {
                 while (runningMag) {
                     try {
+                        if (printing) { Thread.sleep(120); continue; }
                         if (MagTester.getInstance().isSwiped()) {
                             try { MagTester.getInstance().read(); } catch (Exception ignored) {}
                             MagTester.getInstance().reset();
@@ -244,6 +254,7 @@ public class ReaderActivity extends AppCompatActivity {
                 boolean sessionActive = false;
                 while (runningIcc) {
                     try {
+                        if (printing) { Thread.sleep(120); continue; }
                         boolean present = IccTester.getInstance().detect((byte)0);
                         if (present && !sessionActive) {
                             sessionActive = true;
@@ -296,6 +307,7 @@ public class ReaderActivity extends AppCompatActivity {
             @Override public void run() {
                 while (runningPicc) {
                     try {
+                        if (printing) { Thread.sleep(120); continue; }
                         PiccTester.getInstance(PICC_TYPE).detectAorBandCommand(piccHandler);
                         try { PiccTester.getInstance(PICC_TYPE).remove(EPiccRemoveMode.REMOVE, (byte)0); } catch (Exception ignore) {}
                         piccFirstLineSeen = false;
@@ -417,6 +429,8 @@ public class ReaderActivity extends AppCompatActivity {
                         else if (fRet != 0 && fRet != -999) showStatus("Impr. retornou " + fRet, R.drawable.ic_store, R.color.kid_berry_dark);
                     }
                 });
+                printing = false;
+                scheduleStatusRevert();
             }
         }, "Receipt").start();
     }
