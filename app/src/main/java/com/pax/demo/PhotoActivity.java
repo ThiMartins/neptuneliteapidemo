@@ -732,7 +732,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
         } else if (type == DECOR_BIA) {
             drawStamp(c, w, h, main);
         } else {
-            drawLabel(c, w, h, new String[]{getString(R.string.photo_xmas_line2)}, main);  // "com carinho, Bia"
+            drawLabel(c, w, h, new String[]{getString(R.string.decor_signature)}, main);  // "Foto da Bia"
         }
     }
 
@@ -759,7 +759,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     }
 
     private void drawStamp(Canvas c, int w, int h, int main) {
-        float r = w * 0.18f;  // maior
+        float r = w * 0.15f;
         float cx = w - r - w * 0.06f, cy = h - r - w * 0.06f;
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
         bg.setColor(Color.WHITE);

@@ -40,6 +40,7 @@
     <string name="decor_star">Estrela</string>
     <string name="decor_bia">Bia</string>
     <string name="decor_bia_text">Bia</string>
+    <string name="decor_signature">Foto da Bia</string>
     <string name="photo_theme_label">Tema:</string>
     <string name="photo_theme_none">Sem tema</string>
     <string name="photo_theme_xmas">Natal</string>
