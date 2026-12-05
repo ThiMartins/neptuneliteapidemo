@@ -35,6 +35,7 @@ public class PriceActivity extends AppCompatActivity {
     private TextView priceView, extensoView, hintView;
     private View againButton;
     private boolean scanning;
+    private boolean autoStarted;  // inicia o scan só uma vez (evita loop ao voltar do PAX scan)
 
     private final Handler scanHandler = new Handler(Looper.getMainLooper()) {
         @Override public void handleMessage(Message msg) {
@@ -42,8 +43,9 @@ public class PriceActivity extends AppCompatActivity {
                 onCodeRead(String.valueOf(msg.obj));
             } else if (msg.what == ScannerTester.MSG_SCAN_FINISHED) {
                 scanning = false;
-                if (hintView.getVisibility() == View.VISIBLE) {
-                    // terminou sem ler (timeout) e nada mostrado ainda
+                if (priceView.getVisibility() != View.VISIBLE) {
+                    // terminou sem ler: mostra o botão de ler outro
+                    hintView.setVisibility(View.GONE);
                     againButton.setVisibility(View.VISIBLE);
                 }
             }
@@ -71,13 +73,13 @@ public class PriceActivity extends AppCompatActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        startScan();
+        if (!autoStarted) { autoStarted = true; startScan(); }  // só na 1ª vez
     }
 
-    @Override protected void onPause() {
+    @Override protected void onDestroy() {
         try { ScannerTester.getInstance(EScannerType.REAR).close(); } catch (Throwable ignored) {}
         scanning = false;
-        super.onPause();
+        super.onDestroy();
     }
 
     private void startScan() {
