@@ -698,6 +698,13 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             case DECOR_BIA:   main = print ? Color.BLACK : 0xFFF9A825; break;
             default: return;
         }
+
+        // tema Carimbo: só o carimbo (sem moldura nem figurinhas)
+        if (type == DECOR_BIA) {
+            drawStamp(c, w, h, main);
+            return;
+        }
+
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float sw = Math.max(4f, w * 0.028f);
 
