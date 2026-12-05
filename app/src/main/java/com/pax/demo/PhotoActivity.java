@@ -737,7 +737,7 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
     private void drawLabel(Canvas c, int w, int h, String[] lines, int main, boolean top) {
         Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
         tp.setTypeface(Typeface.DEFAULT_BOLD);
-        float ts = top ? w * 0.05f : w * 0.065f;   // topo: menor, cabe entre os cantos
+        float ts = top ? w * 0.056f : w * 0.065f;   // topo: cabe entre os cantos
         tp.setTextSize(ts);
         tp.setTextAlign(Paint.Align.CENTER);
         float pad = ts * 0.5f;
