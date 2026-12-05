@@ -726,15 +726,12 @@ public class PhotoActivity extends AppCompatActivity implements SurfaceHolder.Ca
             }
         }
 
-        // texto / carimbo
+        // título do Natal em cima (centralizado entre os cantos)
         if (type == DECOR_XMAS) {
-            drawLabel(c, w, h, new String[]{getString(R.string.photo_xmas_line1)}, main, true);   // Feliz Natal em cima
-            drawLabel(c, w, h, new String[]{getString(R.string.decor_signature)}, main, false);   // "Foto da Bia" embaixo
-        } else if (type == DECOR_BIA) {
-            drawStamp(c, w, h, main);
-        } else {
-            drawLabel(c, w, h, new String[]{getString(R.string.decor_signature)}, main, false);  // "Foto da Bia"
+            drawLabel(c, w, h, new String[]{getString(R.string.photo_xmas_line1)}, main, true);
         }
+        // carimbo "Bia" em todos os temas
+        drawStamp(c, w, h, main);
     }
 
     private void drawLabel(Canvas c, int w, int h, String[] lines, int main, boolean top) {
